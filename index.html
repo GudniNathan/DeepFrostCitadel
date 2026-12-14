@@ -99,6 +99,20 @@
     }
     .controls-top::-webkit-scrollbar { display: none; }
     .controls-top > * { flex-shrink: 0; }
+
+    /* Smooth edge fade masks when header buttons overflow horizontally */
+    .controls-top.fade-right {
+      -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 34px), transparent 100%);
+      mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 34px), transparent 100%);
+    }
+    .controls-top.fade-left {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 34px, #000 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 34px, #000 100%);
+    }
+    .controls-top.fade-left.fade-right {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 34px, #000 calc(100% - 34px), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 34px, #000 calc(100% - 34px), transparent 100%);
+    }
     .toggle-group {
       display: inline-flex;
       align-items: center;
@@ -224,19 +238,7 @@
     @media (max-width: 1080px) {
       .layout { grid-template-columns: 1fr; }
     }
-    @media (max-width: 680px) {
-      header {
-        flex-wrap: wrap;
-        padding: 9px 14px;
-        gap: 8px 12px;
-      }
-      .brand { width: 100%; }
-      .controls-top {
-        width: 100%;
-        padding-bottom: 2px;
-      }
-      .player-col { padding: 12px 14px; }
-    }
+
 
     /* Mobile Bottom Toast Notification on Segment Switch */
     .mobile-toast {
@@ -407,6 +409,34 @@
       gap: 10px;
     }
     .nav-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Mobile-only layout tightening: edge-to-edge video & compact description card */
+    @media (max-width: 680px) {
+      header {
+        padding: 9px 10px;
+        gap: 10px;
+      }
+      .player-col {
+        padding: 0 0 8px 0;
+        gap: 6px;
+      }
+      .video-wrap {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        border-top: none;
+        box-shadow: none;
+      }
+      .now-playing {
+        margin: 0 6px;
+        padding: 10px 11px 9px;
+        border-radius: 8px;
+        gap: 7px;
+      }
+      .np-title { font-size: 0.98rem; }
+      .np-desc { font-size: 0.83rem; line-height: 1.4; }
+      .np-meta { padding-top: 6px; gap: 6px; font-size: 0.75rem; }
+    }
 
     /* Sidebar */
     .sidebar {
@@ -1354,12 +1384,27 @@
       if (willOpen) positionToolsMenu();
       toolsMenu.classList.toggle("open", willOpen);
     });
-    document.querySelector(".controls-top").addEventListener("scroll", () => {
+    const controlsTop = document.querySelector(".controls-top");
+    function updateHeaderScrollFade() {
+      if (!controlsTop) return;
+      const maxScroll = controlsTop.scrollWidth - controlsTop.clientWidth;
+      if (maxScroll <= 2) {
+        controlsTop.classList.remove("fade-left", "fade-right");
+        return;
+      }
+      controlsTop.classList.toggle("fade-left", controlsTop.scrollLeft > 3);
+      controlsTop.classList.toggle("fade-right", controlsTop.scrollLeft < maxScroll - 3);
+    }
+    controlsTop.addEventListener("scroll", () => {
+      updateHeaderScrollFade();
       if (toolsMenu.classList.contains("open")) positionToolsMenu();
     }, { passive: true });
     window.addEventListener("resize", () => {
+      updateHeaderScrollFade();
       if (toolsMenu.classList.contains("open")) positionToolsMenu();
     });
+    requestAnimationFrame(updateHeaderScrollFade);
+    window.addEventListener("load", updateHeaderScrollFade);
     document.addEventListener("click", () => toolsMenu.classList.remove("open"));
 
     document.getElementById("toast-close").addEventListener("click", () => {
