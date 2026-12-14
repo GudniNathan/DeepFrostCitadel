@@ -2,7 +2,7 @@
 
 🌐 **Live Web Player:** [**deepfrost.gng.is**](https://deepfrost.gng.is)
 
-**Deep Frost Citadel** is a standalone web player designed to provide the ultimate chronological viewing experience for Etho's (*EthosLab*) championship run through TangoTek's *Decked Out 2* on Hermitcraft Season 9.
+**Deep Frost Citadel** is a standalone web player designed to provide the ultimate chronological viewing experience for Etho's (*EthosLab*) run through TangoTek's *Decked Out 2* on Hermitcraft Season 9.
 
 Because standard YouTube playlists cannot enforce custom start and end timestamps—and because Etho's 1–3 hour phase videos often span multiple real-world days while rival milestones and stream-only moments happened in between—this player uses the official **YouTube IFrame Player API** to stitch everything into one continuous, spoiler-safe timeline.
 
