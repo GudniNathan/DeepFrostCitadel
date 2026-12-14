@@ -307,7 +307,26 @@
       flex-direction: column;
       gap: 12px;
     }
-    .modal h3 { font-size: 1rem; }
+    .modal h3 { font-size: 1.05rem; color: #f8fafc; }
+    .modal-about { max-width: 560px; line-height: 1.55; }
+    .modal-about p { font-size: 0.86rem; color: #cbd5e1; }
+    .modal-about a { color: var(--cyan); text-decoration: none; font-weight: 600; }
+    .modal-about a:hover { text-decoration: underline; }
+    .about-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .about-box h4 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--cyan);
+    }
     .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; }
     .field input, .field select, .field textarea {
       background: var(--bg);
@@ -335,6 +354,7 @@
       </label>
       <button id="btn-edit-cur">✏️ Edit Current Timestamps</button>
       <button id="btn-add-clip">+ Add Custom Clip</button>
+      <button id="btn-about">ℹ️ About</button>
     </div>
   </header>
 
@@ -446,6 +466,36 @@
     </div>
   </div>
 
+  <!-- About & Credits Modal -->
+  <div class="modal-backdrop" id="about-modal-backdrop">
+    <div class="modal modal-about">
+      <h3>❄️ About This Decked Out 2 Chronological Player</h3>
+      <p>
+        This standalone web application was created using <strong>Google's Gemini AI</strong> to build a seamless, chronological watch experience for Etho's <em>Decked Out 2</em> journey—including his main-channel episodes, omitted and uncut stream runs, lobby banter, guest mentoring, and key competitor milestones.
+      </p>
+      <div class="about-box">
+        <h4>📊 Community Data &amp; Credits</h4>
+        <p>
+          Run chronology, metadata, Fun Runs, and VOD links draw heavily from the Hermitcraft community's monumental
+          <a href="https://docs.google.com/spreadsheets/d/1hycNi55OZfTon1S__Dd-E2a99uT6Y9OT0fFnl_gIbr0/edit" target="_blank" rel="noopener">Tracked Out — Decked Out 2 Master Spreadsheet ↗</a>,
+          maintained by dedicated volunteer trackers who logged over 1,850 tournament runs and 200+ fun runs.
+        </p>
+        <p>
+          Additional stream segment timestamps were gathered from the community timestampers in the YouTube comment sections of <strong>TangoTek2</strong>, <strong>Solidarity VODS</strong>, and the Hermits' channels.
+        </p>
+      </div>
+      <div class="about-box">
+        <h4>⚙️ How Playback Works</h4>
+        <p>
+          Because native YouTube playlists don't support start and end timestamps, this page uses the official <strong>YouTube IFrame Player API</strong> to jump directly to relevant segments, cut cleanly at each end timestamp, and automatically advance through the chronological arc while saving your progress locally in your browser.
+        </p>
+      </div>
+      <div class="modal-actions">
+        <button id="about-close" class="primary">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Helper: convert "H:MM:SS" or "MM:SS" to seconds
     function hms(str) {
@@ -472,7 +522,7 @@
     const DEFAULT_PLAYLIST = [
       // PRE-GAME & OPENING DAY (PHASE 1)
       { id: "p0-rules", date: "2023-09-08", phase: "Pre", cat: "event", core: true, creator: "TangoTek", videoId: "aoVVCwx6k1w", start: 0, end: null, title: "How to Play Decked Out 2!", desc: "Tango's official overview of Clank, Hazard, Frost Embers, Victory Tomes, Crowns, and deck-building." },
-      { id: "p1-run1", date: "2023-09-09", phase: "P1", cat: "rival", core: true, creator: "GoodTimesWithScar", videoId: "uVXKy9XS8Rg", start: hms("11:07"), end: hms("18:03"), title: "Run #1: The Very First Run of Decked Out 2 (Scar Ep. 47)", desc: "Scar inaugurates the Deep Frost Citadel on Easy difficulty before falling to Beast #002." },
+      { id: "p1-run1", date: "2023-09-09", phase: "P1", cat: "rival", core: true, creator: "GoodTimesWithScar", videoId: "uVXKy9XS8Rg", start: hms("11:07"), end: hms("16:39"), title: "Run #1: The Very First Run of Decked Out 2 (Scar Ep. 47)", desc: "Scar inaugurates the Deep Frost Citadel on Easy difficulty before falling to Beast #002." },
       { id: "p1-run3", date: "2023-09-09", phase: "P1", cat: "rival", core: true, creator: "Hypnotizd", videoId: "zq5Etc6eE-w", start: hms("4:53"), end: hms("15:25"), title: "Run #3: First Player to Reach Level 2 (Hypno Ep. 29)", desc: "On Opening Day, Hypno becomes the first Hermit to venture down into The Caves of Carnage." },
       { id: "p1-trash", date: "2023-09-09", phase: "P1", cat: "vod", core: true, creator: "TangoTek2", videoId: "g24jGMv3SpA", start: hms("56:50"), end: hms("58:15"), title: "Opening Day Chat: 'Did You Forget Who I Am?'", desc: "Tango predicts everyone will die on their first two runs; Etho drops an iconic reply in game chat before logging in." },
       { id: "p1-etho13", date: "2023-09-09", phase: "P1", cat: "etho", core: true, creator: "EthosLab", videoId: "YnWaLqfLuSQ", start: 0, end: null, title: "HermitCraft S9#13: Entering Decked Out 2 (Runs 1.1 & 1.2)", desc: "Etho achieves the FIRST successful run in Decked Out 2 history (Run #8) and follows up with a double Moment of Clarity run (Run #17)." },
@@ -565,9 +615,13 @@
       { id: "post-mortem", date: "2023-12-12", phase: "Finale", cat: "vod", core: true, creator: "TangoTek2", videoId: "NlcC_Wpe5C8", start: 0, end: null, title: "Decked Out 2 Post-Mortem Chatty! What Went Right & Wrong?", desc: "Tango's full retrospective on designing Decked Out 2, card balance, and how Etho, Cub, and Pearl pushed the game to its limits." }
     ];
 
-    const STORAGE_KEY = "etho_do2_playlist_state_v1";
+    const STORAGE_KEY_V1 = "etho_do2_playlist_state_v1";
+    const STORAGE_KEY = "etho_do2_playlist_state_v2";
+
     let state = {
-      items: DEFAULT_PLAYLIST,
+      items: DEFAULT_PLAYLIST.map(it => ({ ...it })),
+      overrides: {},
+      addedClips: [],
       currentIndex: 0,
       watched: {},
       lastTime: 0,
@@ -578,27 +632,58 @@
       autoCut: true
     };
 
+    function applyCustomizations() {
+      const base = DEFAULT_PLAYLIST.map(it =>
+        state.overrides[it.id] ? { ...it, ...state.overrides[it.id] } : { ...it }
+      );
+      state.addedClips.forEach(clip => {
+        const idx = base.findIndex(it => it.id === clip.afterId);
+        if (idx !== -1) base.splice(idx + 1, 0, { ...clip.entry });
+        else base.push({ ...clip.entry });
+      });
+      state.items = base;
+    }
+
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (saved) {
-        if (Array.isArray(saved.customItems) && saved.customItems.length === DEFAULT_PLAYLIST.length) {
-          state.items = saved.customItems;
-        } else if (Array.isArray(saved.customItems) && saved.customItems.length > DEFAULT_PLAYLIST.length) {
-          state.items = saved.customItems;
+      const savedV2 = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (savedV2) {
+        state.overrides = savedV2.overrides || {};
+        state.addedClips = Array.isArray(savedV2.addedClips) ? savedV2.addedClips : [];
+        applyCustomizations();
+        state.currentIndex = Math.min(savedV2.currentIndex || 0, state.items.length - 1);
+        state.watched = savedV2.watched || {};
+        state.lastTime = savedV2.lastTime || 0;
+        state.mode = savedV2.mode || "all";
+        state.autoNext = savedV2.autoNext !== undefined ? savedV2.autoNext : true;
+        state.autoCut = savedV2.autoCut !== undefined ? savedV2.autoCut : true;
+      } else {
+        // Migrate watched progress & custom clips from v1 while picking up updated default timestamps
+        const savedV1 = JSON.parse(localStorage.getItem(STORAGE_KEY_V1));
+        if (savedV1) {
+          if (Array.isArray(savedV1.customItems)) {
+            savedV1.customItems.forEach((it, idx) => {
+              if (String(it.id).startsWith("custom-")) {
+                const prevId = idx > 0 ? savedV1.customItems[idx - 1].id : DEFAULT_PLAYLIST[0].id;
+                state.addedClips.push({ afterId: prevId, entry: it });
+              }
+            });
+          }
+          applyCustomizations();
+          state.currentIndex = Math.min(savedV1.currentIndex || 0, state.items.length - 1);
+          state.watched = savedV1.watched || {};
+          state.lastTime = savedV1.lastTime || 0;
+          state.mode = savedV1.mode || "all";
+          state.autoNext = savedV1.autoNext !== undefined ? savedV1.autoNext : true;
+          state.autoCut = savedV1.autoCut !== undefined ? savedV1.autoCut : true;
         }
-        state.currentIndex = saved.currentIndex || 0;
-        state.watched = saved.watched || {};
-        state.lastTime = saved.lastTime || 0;
-        state.mode = saved.mode || "all";
-        state.autoNext = saved.autoNext !== undefined ? saved.autoNext : true;
-        state.autoCut = saved.autoCut !== undefined ? saved.autoCut : true;
       }
     } catch (e) {}
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          customItems: state.items,
+          overrides: state.overrides,
+          addedClips: state.addedClips,
           currentIndex: state.currentIndex,
           watched: state.watched,
           lastTime: state.lastTime,
@@ -611,6 +696,12 @@
 
     let player = null;
     let playerReady = false;
+    // Transition guards to prevent double/triple skipping when a segment ends:
+    // - Never pass endSeconds to YT's loadVideoById (which fires duplicate/delayed ENDED events)
+    // - Keep segmentArmed = false until the new video is actively PLAYING inside its [start, end) window
+    let activeLoadId = 0;
+    let lastLoadAt = 0;
+    let segmentArmed = false;
     let advancingLock = false;
     let editMode = "edit";
 
@@ -738,25 +829,38 @@
       if (activeEl) activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
 
+    function computeSafeStart(item, useSavedTime) {
+      const baseStart = item.start || 0;
+      if (!useSavedTime || !state.lastTime || state.lastTime <= baseStart) return baseStart;
+      if (item.end && state.lastTime >= item.end - 3) return baseStart;
+      return Math.floor(state.lastTime);
+    }
+
     function loadSegment(index, autoplay = true, resumeSavedSecond = false) {
       if (index < 0 || index >= state.items.length) return;
       state.currentIndex = index;
-      advancingLock = false;
+
+      // Disarm end-detection until the newly requested segment actually begins playing
+      activeLoadId += 1;
+      lastLoadAt = Date.now();
+      segmentArmed = false;
+      advancingLock = true;
+
       document.getElementById("error-banner").classList.remove("visible");
 
       const item = state.items[index];
-      const startAt = (resumeSavedSecond && state.lastTime > (item.start || 0))
-        ? Math.floor(state.lastTime)
-        : (item.start || 0);
+      const startAt = computeSafeStart(item, resumeSavedSecond);
 
       state.lastTime = startAt;
+      document.getElementById("np-live-pos").textContent = "Playback: Loading segment...";
       saveState();
       renderNowPlaying();
       renderPlaylist();
 
       if (player && playerReady) {
+        // Deliberately omit endSeconds here so YT doesn't emit spurious/duplicate ENDED events;
+        // our interval poller handles exact end-timestamp cuts once segmentArmed is true.
         const cfg = { videoId: item.videoId, startSeconds: startAt };
-        if (state.autoCut && item.end) cfg.endSeconds = item.end;
         if (autoplay) player.loadVideoById(cfg);
         else player.cueVideoById(cfg);
       }
@@ -783,21 +887,31 @@
 
     window.onYouTubeIframeAPIReady = function () {
       const item = state.items[state.currentIndex] || state.items[0];
-      const initStart = (state.lastTime && state.lastTime > (item.start || 0)) ? Math.floor(state.lastTime) : (item.start || 0);
-      const playerVars = { autoplay: 0, rel: 0, modestbranding: 1, start: initStart };
-      if (state.autoCut && item.end) playerVars.end = item.end;
+      const initStart = computeSafeStart(item, true);
+      activeLoadId += 1;
+      lastLoadAt = Date.now();
+      segmentArmed = false;
+      advancingLock = true;
 
       player = new YT.Player("yt-player", {
         videoId: item.videoId,
-        playerVars,
+        playerVars: { autoplay: 0, rel: 0, modestbranding: 1, start: initStart },
         events: {
           onReady: () => {
             playerReady = true;
             renderNowPlaying();
           },
           onStateChange: (e) => {
-            if (e.data === YT.PlayerState.ENDED && state.autoNext && !advancingLock) {
+            // Only advance on natural ENDED if the current segment was armed and actively playing
+            if (
+              e.data === YT.PlayerState.ENDED &&
+              segmentArmed &&
+              !advancingLock &&
+              state.autoNext &&
+              Date.now() - lastLoadAt > 1200
+            ) {
               advancingLock = true;
+              segmentArmed = false;
               playNext(1);
             }
           },
@@ -810,14 +924,33 @@
       });
     };
 
-    // Poll playback position to enforce exact end timestamps & persist progress
+    // Poll playback position to arm segment & enforce exact end timestamps cleanly
     setInterval(() => {
       if (!player || !playerReady || typeof player.getCurrentTime !== "function") return;
       const st = player.getPlayerState();
       if (st !== YT.PlayerState.PLAYING) return;
-      const cur = player.getCurrentTime();
+
       const item = state.items[state.currentIndex];
       if (!item) return;
+
+      const loadedData = (typeof player.getVideoData === "function") ? player.getVideoData() : null;
+      const loadedVid = loadedData && loadedData.video_id ? loadedData.video_id : null;
+      if (loadedVid && loadedVid !== item.videoId) return; // Still transitioning from previous video
+
+      const cur = player.getCurrentTime();
+      const minStart = Math.max(0, (item.start || 0) - 3);
+
+      // Arm end-of-segment detection only once the new video is genuinely playing inside its window
+      if (!segmentArmed) {
+        const elapsedSinceLoad = Date.now() - lastLoadAt;
+        const inWindow = cur >= minStart && (!item.end || cur < item.end - 1.0);
+        if (elapsedSinceLoad > 900 && inWindow) {
+          segmentArmed = true;
+          advancingLock = false;
+        } else {
+          return;
+        }
+      }
 
       state.lastTime = cur;
       document.getElementById("np-live-pos").textContent =
@@ -825,15 +958,16 @@
 
       if (Math.floor(cur) % 5 === 0) saveState();
 
-      if (state.autoCut && item.end && cur >= item.end - 0.35 && !advancingLock) {
+      if (state.autoCut && item.end && cur >= item.end - 0.25 && !advancingLock) {
         advancingLock = true;
+        segmentArmed = false;
         if (state.autoNext) {
           playNext(1);
         } else {
           player.pauseVideo();
         }
       }
-    }, 450);
+    }, 250);
 
     // UI Controls
     document.getElementById("btn-prev").onclick = () => playNext(-1);
@@ -860,6 +994,23 @@
 
     // Modal logic for editing or adding custom clips
     const modal = document.getElementById("modal-backdrop");
+    const aboutModal = document.getElementById("about-modal-backdrop");
+
+    document.getElementById("btn-about").onclick = () => aboutModal.classList.add("open");
+    document.getElementById("about-close").onclick = () => aboutModal.classList.remove("open");
+    aboutModal.addEventListener("click", e => {
+      if (e.target === aboutModal) aboutModal.classList.remove("open");
+    });
+    modal.addEventListener("click", e => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        modal.classList.remove("open");
+        aboutModal.classList.remove("open");
+      }
+    });
+
     document.getElementById("btn-edit-cur").onclick = () => {
       editMode = "edit";
       const it = state.items[state.currentIndex];
@@ -894,8 +1045,9 @@
       const vidRaw = document.getElementById("m-vid").value.trim();
       const match = vidRaw.match(/(?:v=|youtu\.be\/|embed\/|^)([A-Za-z0-9_-]{11})/);
       const videoId = match ? match[1] : vidRaw;
+      const curItem = state.items[state.currentIndex];
       const entry = {
-        id: editMode === "edit" ? state.items[state.currentIndex].id : "custom-" + Date.now(),
+        id: editMode === "edit" ? curItem.id : "custom-" + Date.now(),
         title: document.getElementById("m-title").value.trim() || "Custom Segment",
         videoId,
         start: hms(document.getElementById("m-start").value) || 0,
@@ -904,17 +1056,25 @@
         phase: document.getElementById("m-phase").value.trim() || "Custom",
         cat: document.getElementById("m-cat").value,
         core: true,
-        creator: editMode === "edit" ? state.items[state.currentIndex].creator : "Custom",
+        creator: editMode === "edit" ? curItem.creator : "Custom",
         desc: document.getElementById("m-desc").value.trim()
       };
       if (editMode === "edit") {
-        state.items[state.currentIndex] = entry;
+        if (String(entry.id).startsWith("custom-")) {
+          const added = state.addedClips.find(c => c.entry.id === entry.id);
+          if (added) added.entry = entry;
+        } else {
+          state.overrides[entry.id] = entry;
+        }
+        applyCustomizations();
         modal.classList.remove("open");
         loadSegment(state.currentIndex, true, false);
       } else {
-        state.items.splice(state.currentIndex + 1, 0, entry);
+        state.addedClips.push({ afterId: curItem.id, entry });
+        applyCustomizations();
+        const newIdx = state.items.findIndex(it => it.id === entry.id);
         modal.classList.remove("open");
-        loadSegment(state.currentIndex + 1, true, false);
+        loadSegment(newIdx !== -1 ? newIdx : state.currentIndex + 1, true, false);
       }
       saveState();
     };
