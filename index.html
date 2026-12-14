@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Etho & The Deep Frost Citadel — Complete Chronological Decked Out 2 Playlist</title>
+  <title>Deep Frost Citadel — Etho Decked Out 2 Chronological Player</title>
   <style>
     :root {
       --bg: #0b1017;
@@ -20,7 +20,12 @@
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      background-color: var(--bg);
+      color-scheme: dark;
+    }
     body {
+      background-color: var(--bg);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: radial-gradient(circle at top right, #132338 0%, var(--bg) 55%);
       color: var(--text);
@@ -51,7 +56,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .toggle-label {
       display: inline-flex;
@@ -70,7 +75,7 @@
       background: var(--panel-alt);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 6px;
       font-size: 0.8rem;
       font-weight: 600;
@@ -160,6 +165,7 @@
     .badge-vod { background: rgba(167,139,250,0.16); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
     .badge-event { background: rgba(52,211,153,0.16); color: var(--green); border: 1px solid rgba(52,211,153,0.35); }
     .badge-phase { background: #1e293b; color: #cbd5e1; }
+    .badge-override { background: rgba(250,204,21,0.16); color: #facc15; border: 1px solid rgba(250,204,21,0.35); }
 
     .np-title { font-size: 1.1rem; font-weight: 700; color: #fff; }
     .np-desc { font-size: 0.88rem; color: #cbd5e1; line-height: 1.45; }
@@ -284,7 +290,7 @@
       accent-color: var(--cyan);
     }
 
-    /* Modal for editing/adding timestamps */
+    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -301,7 +307,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       padding: 18px;
       display: flex;
       flex-direction: column;
@@ -336,14 +342,21 @@
       border-radius: 6px;
       font-size: 0.82rem;
     }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .modal-actions-right { display: flex; gap: 8px; margin-left: auto; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <h1>❄️ Deep Frost Citadel: <span>Etho Decked Out 2 Chronological Player</span></h1>
-      <p>Complete Etho Series + Omitted Run + Uncut DM/Lobby Highlights + Competitor Milestones + Guest &amp; Post-Game Events</p>
+      <h1>❄️ <span>Deep Frost Citadel</span> — Etho Decked Out 2 Chronological Player</h1>
+      <p>Complete Etho Series + Omitted Run + Post-Run Stream Discussions + Competitor Milestones + Guest &amp; Post-Game Events</p>
     </div>
     <div class="controls-top">
       <label class="toggle-label" title="Automatically jump to next playlist item when segment ends">
@@ -352,8 +365,10 @@
       <label class="toggle-label" title="Automatically stop timestamped segments at their End timestamp">
         <input type="checkbox" id="chk-autocut" checked /> Enforce End Timestamps
       </label>
-      <button id="btn-edit-cur">✏️ Edit Current Timestamps</button>
-      <button id="btn-add-clip">+ Add Custom Clip</button>
+      <button id="btn-edit-cur" title="Edit this segment in browser &amp; optionally export updated playlist.json">✏️ Edit Clip</button>
+      <button id="btn-add-clip">+ Add Clip</button>
+      <button id="btn-export-json" title="Download your current playlist (including any browser edits) as playlist.json">⬇ Export JSON</button>
+      <button id="btn-reload-json" title="Re-fetch playlist.json from disk">↻ Reload JSON</button>
       <button id="btn-about">ℹ️ About</button>
     </div>
   </header>
@@ -363,9 +378,9 @@
       <div class="video-wrap">
         <div id="yt-player"></div>
         <div class="error-banner" id="error-banner">
-          <h3>YouTube Embed Restricted on Local file:// Origin</h3>
-          <p style="font-size:0.86rem;color:#cbd5e1;max-width:520px;">
-            Some channels restrict embedded playback when opened directly from a local <code>file://</code> path instead of <code>http://localhost</code>. You can watch this exact timestamped segment directly on YouTube or skip to the next item:
+          <h3 id="err-title">YouTube Embed Restricted</h3>
+          <p id="err-msg" style="font-size:0.86rem;color:#cbd5e1;max-width:520px;">
+            This video could not be played in the embedded player. Make sure you are running via <code>python serve.py</code> (<code>http://localhost:8000</code>), or open the timestamp directly on YouTube:
           </p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
             <a id="err-yt-link" class="btn primary" target="_blank" rel="noopener">Open at Exact Timestamp on YouTube ↗</a>
@@ -384,7 +399,7 @@
             <a id="btn-open-yt" class="btn" target="_blank" rel="noopener">YouTube ↗</a>
           </div>
         </div>
-        <div class="np-title" id="np-title">Loading playlist...</div>
+        <div class="np-title" id="np-title">Loading playlist.json...</div>
         <div class="np-desc" id="np-desc"></div>
         <div class="np-meta">
           <span id="np-window">Segment Window: --</span>
@@ -396,17 +411,17 @@
     <aside class="sidebar">
       <div class="filters">
         <div class="mode-tabs" id="mode-tabs">
-          <button class="tab active" data-mode="all">Full Director's Cut</button>
-          <button class="tab" data-mode="core" title="Skips dual-POV DM replays of runs already shown in Etho's main episodes">Streamlined Core</button>
-          <button class="tab" data-mode="etho">Etho &amp; Appearances</button>
-          <button class="tab" data-mode="rival">Rival Milestones</button>
+          <button class="tab active" data-mode="core" title="Chronological arc with post-run stream discussions &amp; zero redundant run replays">Chronological Cut</button>
+          <button class="tab" data-mode="etho" title="Etho's series, omitted/uncut moments, lobby banter &amp; multiplayer appearances">Etho &amp; Lobby Only</button>
+          <button class="tab" data-mode="rival" title="Historic competitor milestones only">Rival Milestones</button>
+          <button class="tab" data-mode="all" title="Also includes full dual-POV Tango stream replays of runs already shown by Etho">+ Dual-POV Replays</button>
         </div>
         <div class="phase-pills" id="phase-pills"></div>
         <div class="search-row">
           <input type="text" id="search-input" placeholder="Search Hermit, run #, card, warden, phase..." />
         </div>
         <div class="playlist-stats">
-          <span id="stat-showing">Showing 0 items</span>
+          <span id="stat-showing">Loading...</span>
           <span id="stat-watched">0 watched</span>
         </div>
       </div>
@@ -422,17 +437,23 @@
         <label>Title</label>
         <input type="text" id="m-title" />
       </div>
-      <div class="field">
-        <label>YouTube Video ID (11 chars, e.g. sX43LG3803g)</label>
-        <input type="text" id="m-vid" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="field">
+          <label>YouTube Video ID (11 chars)</label>
+          <input type="text" id="m-vid" />
+        </div>
+        <div class="field">
+          <label>Creator</label>
+          <input type="text" id="m-creator" />
+        </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div class="field">
-          <label>Start (H:MM:SS or MM:SS or sec)</label>
+          <label>Start (H:MM:SS or MM:SS)</label>
           <input type="text" id="m-start" placeholder="0:00" />
         </div>
         <div class="field">
-          <label>End (leave blank for full video)</label>
+          <label>End (leave blank for end of video)</label>
           <input type="text" id="m-end" placeholder="End of video" />
         </div>
       </div>
@@ -460,8 +481,11 @@
         <textarea id="m-desc" rows="2"></textarea>
       </div>
       <div class="modal-actions">
-        <button id="m-cancel">Cancel</button>
-        <button id="m-save" class="primary">Save Segment</button>
+        <button id="m-reset-json" style="display:none;color:#facc15;border-color:rgba(250,204,21,0.35);" title="Discard browser override and revert to playlist.json value">Revert to playlist.json</button>
+        <div class="modal-actions-right">
+          <button id="m-cancel">Cancel</button>
+          <button id="m-save" class="primary">Save Override</button>
+        </div>
       </div>
     </div>
   </div>
@@ -469,39 +493,43 @@
   <!-- About & Credits Modal -->
   <div class="modal-backdrop" id="about-modal-backdrop">
     <div class="modal modal-about">
-      <h3>❄️ About This Decked Out 2 Chronological Player</h3>
+      <h3>❄️ About Deep Frost Citadel</h3>
       <p>
-        This standalone web application was created using <strong>Google's Gemini AI</strong> to build a seamless, chronological watch experience for Etho's <em>Decked Out 2</em> journey—including his main-channel episodes, omitted and uncut stream runs, lobby banter, guest mentoring, and key competitor milestones.
+        <strong>Deep Frost Citadel</strong> was created using <strong>Google's Gemini AI</strong> to build a seamless, chronological watch experience for Etho's <em>Decked Out 2</em> journey—combining his main-channel episodes, omitted and uncut stream runs, post-run lobby discussions, guest mentoring, and historic competitor milestones.
       </p>
       <div class="about-box">
         <h4>📊 Community Data &amp; Credits</h4>
         <p>
           Run chronology, metadata, Fun Runs, and VOD links draw heavily from the Hermitcraft community's monumental
           <a href="https://docs.google.com/spreadsheets/d/1hycNi55OZfTon1S__Dd-E2a99uT6Y9OT0fFnl_gIbr0/edit" target="_blank" rel="noopener">Tracked Out — Decked Out 2 Master Spreadsheet ↗</a>,
-          maintained by dedicated volunteer trackers who logged over 1,850 tournament runs and 200+ fun runs.
+          including its <em>Runs</em>, <em>Fun Runs</em>, and <em>Viewers' Guide</em> sheets maintained by dedicated volunteer trackers who logged over 1,850 tournament runs and 200+ fun runs.
         </p>
         <p>
-          Additional stream segment timestamps were gathered from the community timestampers in the YouTube comment sections of <strong>TangoTek2</strong>, <strong>Solidarity VODS</strong>, and the Hermits' channels.
+          Additional stream segment timestamps were gathered from community timestampers in the YouTube comment sections of <strong>TangoTek2</strong>, <strong>Solidarity VODS</strong>, and the Hermits' channels.
         </p>
       </div>
       <div class="about-box">
-        <h4>⚙️ How Playback Works</h4>
+        <h4>⚙️ Editing Timestamps via <code>playlist.json</code></h4>
         <p>
-          Because native YouTube playlists don't support start and end timestamps, this page uses the official <strong>YouTube IFrame Player API</strong> to jump directly to relevant segments, cut cleanly at each end timestamp, and automatically advance through the chronological arc while saving your progress locally in your browser.
+          All video IDs, descriptions, and <code>"M:SS"</code> / <code>"H:MM:SS"</code> timestamps live in <code>playlist.json</code> right next to <code>index.html</code>. Edit <code>playlist.json</code> directly (then refresh or click <strong>↻ Reload JSON</strong>), or tweak clips in the UI and click <strong>⬇ Export JSON</strong> to save an updated <code>playlist.json</code> file!
         </p>
       </div>
       <div class="modal-actions">
-        <button id="about-close" class="primary">Close</button>
+        <div class="modal-actions-right">
+          <button id="about-close" class="primary">Close</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    // Helper: convert "H:MM:SS" or "MM:SS" to seconds
+    // Convert "H:MM:SS", "MM:SS", or numeric seconds -> integer seconds (or null)
     function hms(str) {
       if (str === null || str === undefined || str === "") return null;
       if (typeof str === "number") return str;
-      const parts = String(str).trim().split(":").map(Number);
+      const clean = String(str).trim();
+      if (!clean || clean.toLowerCase() === "end" || clean.toLowerCase() === "null") return null;
+      const parts = clean.split(":").map(Number);
       if (parts.some(isNaN)) return null;
       if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
       if (parts.length === 2) return parts[0] * 60 + parts[1];
@@ -519,171 +547,74 @@
         : `${m}:${String(s).padStart(2, "0")}`;
     }
 
-    const DEFAULT_PLAYLIST = [
-      // PRE-GAME & OPENING DAY (PHASE 1)
-      { id: "p0-rules", date: "2023-09-08", phase: "Pre", cat: "event", core: true, creator: "TangoTek", videoId: "aoVVCwx6k1w", start: 0, end: null, title: "How to Play Decked Out 2!", desc: "Tango's official overview of Clank, Hazard, Frost Embers, Victory Tomes, Crowns, and deck-building." },
-      { id: "p1-run1", date: "2023-09-09", phase: "P1", cat: "rival", core: true, creator: "GoodTimesWithScar", videoId: "uVXKy9XS8Rg", start: hms("11:07"), end: hms("16:39"), title: "Run #1: The Very First Run of Decked Out 2 (Scar Ep. 47)", desc: "Scar inaugurates the Deep Frost Citadel on Easy difficulty before falling to Beast #002." },
-      { id: "p1-run3", date: "2023-09-09", phase: "P1", cat: "rival", core: true, creator: "Hypnotizd", videoId: "zq5Etc6eE-w", start: hms("4:53"), end: hms("15:25"), title: "Run #3: First Player to Reach Level 2 (Hypno Ep. 29)", desc: "On Opening Day, Hypno becomes the first Hermit to venture down into The Caves of Carnage." },
-      { id: "p1-trash", date: "2023-09-09", phase: "P1", cat: "vod", core: true, creator: "TangoTek2", videoId: "g24jGMv3SpA", start: hms("56:50"), end: hms("58:15"), title: "Opening Day Chat: 'Did You Forget Who I Am?'", desc: "Tango predicts everyone will die on their first two runs; Etho drops an iconic reply in game chat before logging in." },
-      { id: "p1-etho13", date: "2023-09-09", phase: "P1", cat: "etho", core: true, creator: "EthosLab", videoId: "YnWaLqfLuSQ", start: 0, end: null, title: "HermitCraft S9#13: Entering Decked Out 2 (Runs 1.1 & 1.2)", desc: "Etho achieves the FIRST successful run in Decked Out 2 history (Run #8) and follows up with a double Moment of Clarity run (Run #17)." },
-      { id: "p1-dm1", date: "2023-09-09", phase: "P1", cat: "vod", core: false, creator: "TangoTek2", videoId: "g24jGMv3SpA", start: hms("1:49:17"), end: hms("2:15:45"), title: "[DM Angle] Etho Arrives, First DO2 Victory & Max Hazard Reveal", desc: "Tango's live spectator perspective of Run #8 and the lobby's realization that Etho survived Max Hazard." },
-      { id: "p1-dm2", date: "2023-09-09", phase: "P1", cat: "vod", core: false, creator: "TangoTek2", videoId: "g24jGMv3SpA", start: hms("4:07:20"), end: hms("4:21:38"), title: "[DM Angle] Run #17 & The Door Slam That Coined 'Getting Etho'd'", desc: "Tango watches a hazard door slam directly in Etho's face at 4:12:46, birthing the tournament's signature verb." },
-      { id: "p1-cut13", date: "2023-09-09", phase: "P1", cat: "vod", core: true, creator: "TangoTek2", videoId: "g24jGMv3SpA", start: hms("6:23:10"), end: hms("6:32:01"), title: "MISSING RUN! Etho Run 1.3 (Run #24 — Cut from Etho's Channel)", desc: "The ONLY official tournament run omitted from Etho's videos: his Opening Day Medium attempt aiming for Level 2." },
-      { id: "p1-run54", date: "2023-09-10", phase: "P1", cat: "rival", core: true, creator: "Grian", videoId: "_iHRLaZTTdk", start: hms("1:01"), end: hms("11:00"), title: "Run #54: First Medium Difficulty Victory (Grian Ep. 48)", desc: "Grian claims the first Medium win in the dungeon (21 embers) and discovers the Pay-It-Forward crown mechanic." },
-      { id: "p1-etho14a", date: "2023-09-11", phase: "P1", cat: "etho", core: true, creator: "EthosLab", videoId: "60Mc8HzY324", start: 0, end: hms("23:08"), title: "HermitCraft S9#14 (Part 1 — Day 3: Runs 1.4, 1.5 & 1.6)", desc: "Etho gets refunded after entrance beasts cut Run 1.4 short, tests Pay-It-Forward in 1.5, and pulls off 'Ethoslay' in 1.6." },
-      { id: "p1-cub114", date: "2023-09-11", phase: "P1", cat: "rival", core: true, creator: "Cubfan135", videoId: "Evf9cifWPTw", start: hms("17:12"), end: hms("38:20"), title: "Runs #114 & #117: First Easter Egg & First Uncommon Card (Cub Ep. 96)", desc: "Cubfan discovers the Bdubs haybale Easter Egg and buys the tournament's first Uncommon card." },
-      { id: "p1-imp135", date: "2023-09-12", phase: "P1", cat: "rival", core: true, creator: "impulseSV", videoId: "PvxLR7vdH6c", start: hms("2:32:32"), end: hms("2:46:00"), title: "Run #135: First-Ever Hard Difficulty Attempt (Impulse VOD)", desc: "Impulse becomes the first Hermit brave enough to queue Hard difficulty, pushing into Level 2." },
-      { id: "p1-hyp149", date: "2023-09-13", phase: "P1", cat: "rival", core: true, creator: "Hypnotizd", videoId: "aJuycOQ8EvI", start: hms("16:28"), end: hms("34:13"), title: "Run #149: First Hard & Level 2 Goal Victory! (Hypno Ep. 31)", desc: "Hypno retrieves the first Caves of Carnage artifact and survives Max Clank on Hard difficulty." },
-      { id: "p1-etho14b", date: "2023-09-13", phase: "P1", cat: "etho", core: true, creator: "EthosLab", videoId: "60Mc8HzY324", start: hms("23:08"), end: hms("38:33"), title: "HermitCraft S9#14 (Part 2 — Day 5: Run 1.7 Caves of Carnage Win)", desc: "Etho's first successful Level 2 artifact extraction (25 embers), choosing 3 Common cards over 1 Uncommon." },
-      { id: "p1-lobby5", date: "2023-09-13", phase: "P1", cat: "vod", core: true, creator: "TangoTek2", videoId: "I-CZsHRQ858", start: hms("2:24:31"), end: hms("2:56:00"), title: "Lobby Comedy: 'Hi Etho Big Fan!', Scar Hot-Mic & Gem's Shard Addiction", desc: "Wholesome lobby arrival, Etho asking Tango if Scar actually beat L2 while Scar can still hear him, and offering Gem shards." },
-      { id: "p1-tango163", date: "2023-09-13", phase: "P1", cat: "rival", core: true, creator: "TangoTek2", videoId: "I-CZsHRQ858", start: hms("3:43:30"), end: hms("4:04:02"), title: "Runs #163 & #164: Dungeon Master Tango Starts His Own Deck", desc: "Tango finally steps into his own dungeon as a player for his first two runs." },
-      { id: "p1-hyp213", date: "2023-09-15", phase: "P1", cat: "rival", core: true, creator: "Hypnotizd", videoId: "Lrh4MYIjT40", start: hms("3:27"), end: hms("26:50"), title: "Run #213: First Player to Set Foot in Level 3 (Hypno Ep. 33)", desc: "Hypno hunts powdered snow secrets, finds his Easter Egg, and becomes the first Hermit to peek into The Black Mines." },
-      { id: "p1-etho14c", date: "2023-09-15", phase: "P1", cat: "etho", core: true, creator: "EthosLab", videoId: "60Mc8HzY324", start: hms("38:33"), end: null, title: "HermitCraft S9#14 (Part 3 — Day 7: Runs 1.8–1.14 & Phase 1 Wrap-Up)", desc: "Etho buys Pay to Win, reaches the Cake Room, accidentally runs in armor, and ties for 2nd in Phase 1." },
-      { id: "p1-nerf", date: "2023-09-15", phase: "P1", cat: "vod", core: true, creator: "TangoTek2", videoId: "PVd15iAeS6s", start: hms("56:30"), end: hms("1:10:55"), title: "Chatting with Etho: 'There's No Way to Nerf Just Etho'", desc: "Relaxed deck theorycrafting and banter between Tango and Etho between Day 7 runs." },
-      { id: "p1-thunder", date: "2023-09-15", phase: "P1", cat: "vod", core: true, creator: "TangoTek2", videoId: "PVd15iAeS6s", start: hms("1:54:45"), end: hms("1:56:00"), title: "Comedic Timing: Thunder Strikes as Etho Leaves the Game", desc: "A legendary 75-second stream outro moment as thunder booms the exact tick Etho logs off." },
-      { id: "p1-scarwin", date: "2023-09-16", phase: "P1", cat: "rival", core: true, creator: "GoodTimesWithScar", videoId: "dmfp64zr0os", start: hms("1:15:00"), end: null, title: "I WON Week One Of Decked Out! (Scar's Phase 1 Winning Finale)", desc: "Scar edges out Etho and Grian to claim the Phase 1 crown." },
+    function normalizeSegment(raw) {
+      return {
+        ...raw,
+        core: raw.core !== undefined ? Boolean(raw.core) : true,
+        start: hms(raw.start) || 0,
+        end: hms(raw.end)
+      };
+    }
 
-      // PHASE 2
-      { id: "p2-false3", date: "2023-09-19", phase: "P2", cat: "rival", core: true, creator: "FalseSymmetry", videoId: "J7Q9zqKwjX4", start: hms("6:00"), end: hms("30:06"), title: "Runs #269–#271: First Hermit to Start 3-for-3! (False Ep. 56)", desc: "FalseSymmetry enters Decked Out 2 in Phase 2 and wins her first three consecutive runs." },
-      { id: "p2-cub291", date: "2023-09-19", phase: "P2", cat: "rival", core: true, creator: "Cubfan135", videoId: "DcBpDdRDHNY", start: hms("41:00"), end: null, title: "Run #291: First Level 3 Black Mines Artifact Escape! (Cub Ep. 97)", desc: "Cubfan becomes the first runner to retrieve an artifact from Level 3 and make it out alive." },
-      { id: "p2-etho15", date: "2023-09-21", phase: "P2", cat: "etho", core: true, creator: "EthosLab", videoId: "tD_D2P80xEY", start: 0, end: null, title: "HermitCraft S9#15: Phase 2 — Loot & Scoot'n (All 15 Runs: 2.1–2.15)", desc: "Etho dialing in his treasure engine across 15 runs (#365–#440), featuring his first Hard win (2.6) and legendary 39-coin run (2.10)." },
-
-      // PHASE 3
-      { id: "p3-cub487", date: "2023-09-25", phase: "P3", cat: "rival", core: true, creator: "Cubfan135", videoId: "q1frIN_6mzE", start: hms("42:22"), end: hms("54:03"), title: "Run #487: First-Ever Deadly Difficulty Attempt! (Cub Ep. 99)", desc: "Cub queues max-difficulty Deadly for the first time in tournament history and reaches Level 3 at Max Clank." },
-      { id: "p3-etho16a", date: "2023-09-27", phase: "P3", cat: "etho", core: true, creator: "EthosLab", videoId: "9rnlIImZ99g", start: 0, end: hms("1:21:17"), title: "HermitCraft S9#16 (Part 1 — Runs 3.1–3.8: Entering The Black Mines)", desc: "Etho conquers Level 3 on Hard (Run #585) and pulls off a 42-ember first Rusty repair run (Run #589) to buy out the Victory Tomes." },
-      { id: "p3-dmbeef", date: "2023-09-27", phase: "P3", cat: "vod", core: false, creator: "TangoTek2", videoId: "88lV6UhSsww", start: hms("2:01:58"), end: hms("2:25:58"), title: "[DM Angle] Etho Sings 'Beefareeno!' While Entering Level 3", desc: "While other Hermits scream in terror, Tango watches Etho casually quote Seinfeld's Rusty the horse in the caves." },
-      { id: "p3-dmrusty", date: "2023-09-27", phase: "P3", cat: "vod", core: false, creator: "TangoTek2", videoId: "88lV6UhSsww", start: hms("3:27:01"), end: hms("3:51:28"), title: "[DM Angle] Etho Breaks DM Tango's Soul With 42 Embers (Run #589)", desc: "Tango's priceless reaction at 3:41:20 as Etho cleans out the Ember Shop's Victory Tomes." },
-      { id: "p3-zed619", date: "2023-09-28", phase: "P3", cat: "rival", core: true, creator: "Zedaph", videoId: "kTOaWKRXlac", start: hms("30:18"), end: null, title: "Run #619: First Deadly Dungeon Lackey Run With Tango (Zed Ep. 34)", desc: "Zedaph recruits Dungeon Master Tango as his in-dungeon Lackey for an chaotic Deadly trip to Floor 3." },
-      { id: "p3-hyp641", date: "2023-09-29", phase: "P3", cat: "rival", core: true, creator: "Hypnotizd", videoId: "RSk_qcF134g", start: hms("1:01:29"), end: hms("1:25:00"), title: "Run #641: FIRST DEADLY VICTORY IN DO2 HISTORY! (Hypno Ep. 39)", desc: "Hypno survives a bottom-level Black Mines compass on Deadly difficulty and escapes with 50 Frost Embers." },
-      { id: "p3-etho16b", date: "2023-09-30", phase: "P3", cat: "etho", core: true, creator: "EthosLab", videoId: "9rnlIImZ99g", start: hms("1:21:17"), end: null, title: "HermitCraft S9#16 (Part 2 — Runs 3.9 & 3.10: Back-to-Back Deadly Wins!)", desc: "Etho answers Hypno the very next day with consecutive 47-ember and 50-ember Deadly victories (#659 & #660) to win Phase 3 and take 1st overall." },
-
-      // PHASE 4
-      { id: "p4-speech", date: "2023-10-01", phase: "P4", cat: "vod", core: true, creator: "TangoTek2", videoId: "GkU0cCU56TE", start: hms("10:30"), end: hms("51:30"), title: "Phase 3 Trophy Speech ('Bdubs' Mom') & Run 4.1 Chain-Trap Fall", desc: "Etho delivers his legendary Phase 3 winner speech at 11:25, then dodges everything in Run 4.1 only to fall into an unactivated chain pit." },
-      { id: "p4-etho17a", date: "2023-10-01", phase: "P4", cat: "etho", core: true, creator: "EthosLab", videoId: "GfEX1jVPjdA", start: 0, end: hms("49:48"), title: "HermitCraft S9#17 (Part 1 — Runs 4.1–4.5: Deck Building & 5-Min Speedrun)", desc: "Deep deck-building breakdown, Rusty repair kit science, and a frantic 5-minute server-restart speedrun (#795)." },
-      { id: "p4-lackey", date: "2023-10-04", phase: "P4", cat: "rival", core: true, creator: "TangoTek", videoId: "28JB7rmFBXk", start: hms("5:47"), end: hms("25:00"), title: "Fun Runs #765, #769 & #773: Ravager Lackey Shenanigans (Tango Ep. 52)", desc: "Tango enters the dungeon controlling ravagers during non-canon runs by Bdubs, JoeHills, and Scar." },
-      { id: "p4-etho17b", date: "2023-10-10", phase: "P4", cat: "etho", core: true, creator: "EthosLab", videoId: "GfEX1jVPjdA", start: hms("49:48"), end: hms("1:22:38"), title: "HermitCraft S9#17 (Part 2 — Runs 4.6–4.8: Deadly Engine Online)", desc: "Etho scores 46 and 49 embers on Deadly (#808 & #809) while pulling Jedi mind tricks on Beast #025." },
-      { id: "p4-dmjedi", date: "2023-10-10", phase: "P4", cat: "vod", core: false, creator: "TangoTek2", videoId: "tCMmZjMIf20", start: hms("2:14:09"), end: hms("2:39:44"), title: "[DM Angle] Back From Vacation! Etho's Jedi Powers & Mute-Button Banter", desc: "Tango returns from vacation to witness Etho manipulating ravager pathing and warden aggro." },
-      { id: "p4-cub827", date: "2023-10-11", phase: "P4", cat: "rival", core: true, creator: "Cubfan135", videoId: "p6d_aoFhfo0", start: hms("13:11"), end: hms("31:00"), title: "Run #827: Cubfan's First Deadly Victory! (Cub Ep. 104)", desc: "Cub executes a textbook Deadly Black Mines run (while spectator Tango dies to kinetic energy fleeing Pain)." },
-      { id: "p4-cub889", date: "2023-10-13", phase: "P4", cat: "rival", core: true, creator: "Cubfan135", videoId: "7tLN9Ohjp-Y", start: hms("20:46"), end: hms("45:07"), title: "Run #889: First 60+ Ember Run (61) & First Skadoodler (Cub Ep. 105)", desc: "Cubfan retrieves the first Skadoodler artifact and breaks the 60-ember barrier." },
-      { id: "p4-etho17c", date: "2023-10-13", phase: "P4", cat: "etho", core: true, creator: "EthosLab", videoId: "GfEX1jVPjdA", start: hms("1:22:38"), end: null, title: "HermitCraft S9#17 (Part 3 — Runs 4.9–4.14: Six Straight Deadly Wins!)", desc: "Etho goes 6-for-6 on Deadly in a single day (#886–#899) to cement his Phase 4 dominance." },
-      { id: "p4-grian920", date: "2023-10-14", phase: "P4", cat: "rival", core: true, creator: "Two Much Grian", videoId: "_h3NCLnU8rE", start: hms("2:23:13"), end: null, title: "Run #920: First Zedaph Artifact, First Rare Card & Saved by Fish", desc: "Grian escapes bottom-floor Level 3 with 53 embers because the Wardens get distracted slaughtering fish." },
-
-      // PHASE 5
-      { id: "p5-54min", date: "2023-10-25", phase: "P5", cat: "vod", core: true, creator: "TangoTek2", videoId: "sX43LG3803g", start: hms("3:13:15"), end: hms("4:16:30"), title: "Run #967 (UNCUT): The Legendary 54-Minute Etho Run & Lobby Meltdown", desc: "Essential uncut stream VOD! 22-minute ring-around-the-rosy, Tango punching 2-heart Etho, camper small talk, and Gem unsubbing." },
-      { id: "p5-etho18", date: "2023-10-25", phase: "P5", cat: "etho", core: true, creator: "EthosLab", videoId: "ZEKKF76nbtY", start: 0, end: null, title: "HermitCraft S9#18: Phase 5 — Clumsy Ninja (Runs 5.1–5.12)", desc: "Etho's POV of the 54-minute marathon, bouncing right back with a 56-ember Deadly win (#968), and hunting every card in the game." },
-      { id: "p5-hypbets", date: "2023-10-27", phase: "P5", cat: "vod", core: true, creator: "Hypnotizd", videoId: "-v8_tnebsPU", start: hms("1:43:30"), end: hms("1:49:39"), title: "Lobby Banter: Taking Bets With Etho on Which L3 Warden Kills Him", desc: "Uncut lobby interaction from Hypno's stream during Etho's rough Warden-wrangling session (#1026)." },
-
-      // PHASE 6
-      { id: "p6-pearl1141", date: "2023-10-31", phase: "P6", cat: "rival", core: true, creator: "PearlescentMoon", videoId: "m9zJa_PkDRA", start: hms("55:13"), end: hms("1:32:46"), title: "Run #1141: Pearl's 250ms Ping Burning Chains Deadly Escape", desc: "On fire, chased by a ravager on Australian ping, Pearl clears the moving chains and escapes Level 3 with 49 embers." },
-      { id: "p6-heckle", date: "2023-11-01", phase: "P6", cat: "vod", core: true, creator: "TangoTek2", videoId: "6ISCccJNXas", start: hms("2:02:54"), end: hms("3:07:11"), title: "Heckling Etho on Deadly! (Run 6.3 Chain-Pit Wait & Lobby Builder Talk)", desc: "Tango roasts Etho through a 58-ember Deadly run, followed by Etho, Scar, Gem, and Cub debating block textures in the lobby." },
-      { id: "p6-etho19a", date: "2023-11-01", phase: "P6", cat: "etho", core: true, creator: "EthosLab", videoId: "PIxo9Yc3dco", start: 0, end: hms("1:01:05"), title: "HermitCraft S9#19 (Part 1 — Runs 6.1–6.5: Greedy Boy & Slime Chase)", desc: "Etho banks 52 and 58-ember Deadly wins (#1173–#1174) before getting chased across Level 3 by a slime (#1197)." },
-      { id: "p6-gem1211", date: "2023-11-03", phase: "P6", cat: "rival", core: true, creator: "GeminiTwo", videoId: "MafW_4SRZ74", start: hms("1:04"), end: hms("30:31"), title: "Run #1211: Gem's 52-Ember Deadly Win ('Complete Etho Fangirl Experience')", desc: "Gem conquers Deadly Black Mines with Etho lobby energy and earns a Pick of Shame." },
-      { id: "p6-etho19b", date: "2023-11-03", phase: "P6", cat: "etho", core: true, creator: "EthosLab", videoId: "PIxo9Yc3dco", start: hms("1:01:05"), end: null, title: "HermitCraft S9#19 (Part 2 — Runs 6.6–6.18: 65 & 69-Ember Personal Best!)", desc: "Etho hits the first two-stack ember haul (65 in #1243) and sets his 69-ember personal record (#1253)." },
-
-      // PHASE 7: RAGE WEEK & DEEPFROST
-      { id: "p7-cub1308", date: "2023-11-07", phase: "P7", cat: "rival", core: true, creator: "Cubfan135", videoId: "QW37PABRNfM", start: hms("11:47"), end: hms("32:00"), title: "Runs #1308 & #1309: First Deepfrost & Level 4 Burning Dark Entry! (Cub Ep. 110)", desc: "Level 4 opens! Cubfan is first to queue Deepfrost and enter The Burning Dark before falling to Pinky." },
-      { id: "p7-bloodbath", date: "2023-11-07", phase: "P7", cat: "vod", core: false, creator: "TangoTek2", videoId: "fegDknfMHYk", start: hms("1:01:06"), end: hms("1:47:18"), title: "[DM Angle] Phase 7 Opening Bloodbath: Pearl & Etho Deepfrost Wipeouts", desc: "Tango gleefully spectates 5 AM Pearl (#1310) and Etho getting 'Etho'd' twice back-to-back (#1311 & #1312)." },
-      { id: "p7-etho20a", date: "2023-11-07", phase: "P7", cat: "etho", core: true, creator: "EthosLab", videoId: "D5e-To6xN4Y", start: 0, end: hms("29:37"), title: "HermitCraft S9#20 (Part 1 — Runs 7.1–7.4: Rage Week Deepfrost Trials)", desc: "Brutal doors, broken card shufflers, and Warped Forest hazards punish Etho's first four Deepfrost runs." },
-      { id: "p7-coop4", date: "2023-11-11", phase: "P7", cat: "rival", core: true, creator: "Hypnotizd", videoId: "xld2f-31X1A", start: hms("14:53"), end: hms("23:00"), title: "Fun Run #1340: First Attempted 4-Player Deepfrost Run (Hypno Ep. 49)", desc: "Cub, Hypno, Scar, and Jevin jump in together—though Scar and Jevin don't even survive the minecart drop." },
-      { id: "p7-cub1359", date: "2023-11-13", phase: "P7", cat: "rival", core: true, creator: "CubTwo", videoId: "Aelx3oe4syQ", start: hms("52:29"), end: hms("1:25:57"), title: "Run #1359: FIRST BURNING DARK (LEVEL 4) SURVIVAL! (56 Embers)", desc: "Cubfan becomes the first Hermit to retrieve a Level 4 artifact and escape the dungeon alive (on Deadly)." },
-      { id: "p7-eggs", date: "2023-11-14", phase: "P7", cat: "event", core: true, creator: "TangoTek", videoId: "slnc8MeF6Cc", start: 0, end: null, title: "Every Decked Out Easter Egg Discovered!", desc: "Tango showcases how all 20 hidden Hermit Easter Eggs across the dungeon were found." },
-      { id: "p7-etho20b", date: "2023-11-14", phase: "P7", cat: "etho", core: true, creator: "EthosLab", videoId: "D5e-To6xN4Y", start: hms("29:37"), end: hms("1:08:35"), title: "HermitCraft S9#20 (Part 2 — Runs 7.5–7.8: First Extended Burning Dark Tour)", desc: "Etho regroups on Deadly and spends a tense marathon exploring Level 4 in Run 7.8 (#1380)." },
-      { id: "p7-cub1409", date: "2023-11-15", phase: "P7", cat: "rival", core: true, creator: "CubTwo", videoId: "92Oy3DbAI4k", start: hms("1:16:28"), end: hms("1:44:25"), title: "Run #1409: FIRST DEEPFROST VICTORY IN DO2 HISTORY! (60 Embers)", desc: "'DUBFAN'—Cubfan conquers max-difficulty Deepfrost and escapes Level 4 with 60 Frost Embers." },
-      { id: "p7-etho20c", date: "2023-11-15", phase: "P7", cat: "etho", core: true, creator: "EthosLab", videoId: "D5e-To6xN4Y", start: hms("1:08:35"), end: hms("1:52:24"), title: "HermitCraft S9#20 (Part 3 — Runs 7.9–7.13: 'Stop Playing With the Batman')", desc: "Plot armor and double Focused Sleep clutch saves bring Etho roaring back on Deadly." },
-      { id: "p7-pearl1441", date: "2023-11-16", phase: "P7", cat: "rival", core: true, creator: "PearlescentMoon", videoId: "TOC1T69whW8", start: hms("19:11"), end: null, title: "Run #1441: Pearl's 66-Ember Deepfrost Lackey Victory! (Pearl Ep. 48)", desc: "Pearl teams up with Lackey Tango to uncover Burning Dark secrets and bank a massive 66-ember Deepfrost win." },
-      { id: "p7-etho20d", date: "2023-11-16", phase: "P7", cat: "etho", core: true, creator: "EthosLab", videoId: "D5e-To6xN4Y", start: hms("1:52:24"), end: null, title: "HermitCraft S9#20 (Part 4 — Runs 7.14–7.19: Pancakes Montage & Slippers)", desc: "A rapid-fire montage of Warden Pancakes ambushes before Etho cools off with an Easy Papa's Slippers run." },
-
-      // GUEST EVENT & PHASE 8
-      { id: "ge-intro", date: "2023-11-18", phase: "Guests", cat: "event", core: true, creator: "Solidarity VODS", videoId: "o8yvnysV7eg", start: hms("7:47"), end: hms("22:25"), title: "Guest Event: Jimmy Picks Etho as His Mentor & Etho's Pep Talk", desc: "Six guests visit Hermitcraft! Jimmy chooses Etho as his Decked Out mentor and gets a crash course in ravager wrangling." },
-      { id: "ge-run1", date: "2023-11-18", phase: "Guests", cat: "event", core: true, creator: "Solidarity VODS", videoId: "o8yvnysV7eg", start: hms("27:40"), end: hms("35:23"), title: "Fun Run #1489: Jimmy Run #1 Mentored by Etho ('Dad!')", desc: "Jimmy calls for 'Dad' (Etho), takes the Ride of Shame, and gets pinched in The Frozen Crypt." },
-      { id: "ge-run2", date: "2023-11-18", phase: "Guests", cat: "event", core: true, creator: "Solidarity VODS", videoId: "o8yvnysV7eg", start: hms("1:35:40"), end: hms("1:46:54"), title: "Fun Run #1495: Jimmy Run #2 — First Guest to Reach Level 2!", desc: "Armed with Etho's deck and Bounding Strides, Jimmy becomes the first guest to reach The Caves of Carnage." },
-      { id: "ge-mentor", date: "2023-11-18", phase: "Guests", cat: "vod", core: true, creator: "TangoTek2", videoId: "N39_QpQrWtU", start: hms("1:46:10"), end: hms("1:47:20"), title: "Lobby One-Liner: Etho's 'You Get a Better Mentor' Roast", desc: "A classic deadpan Etho one-liner in the lobby right after Jimmy's second run." },
-      { id: "ge-boats", date: "2023-11-18", phase: "Guests", cat: "event", core: true, creator: "Solidarity VODS", videoId: "o8yvnysV7eg", start: hms("2:29:00"), end: hms("2:36:25"), title: "Guest Lobby Boat Race ('This Is Etho's Section — Welcome to Hell')", desc: "Hermits and guests race boats through the ice track between dungeon runs." },
-      { id: "ge-run3", date: "2023-11-18", phase: "Guests", cat: "event", core: true, creator: "Solidarity VODS", videoId: "o8yvnysV7eg", start: hms("3:45:52"), end: hms("4:31:52"), title: "Fun Run #1502: 'THE Run' — Etho Guides Jimmy Into Level 4 & Back Out!", desc: "With Etho and Tango co-piloting, Jimmy becomes the first guest to enter The Burning Dark AND make it back up to Level 2." },
-      { id: "ge-skizz", date: "2023-11-18", phase: "Guests", cat: "event", core: true, creator: "TangoTek2", videoId: "N39_QpQrWtU", start: hms("5:01:50"), end: hms("5:28:00"), title: "Fun Run #1504: Skizz Deadly Run Using Etho's Deck + Lackey Tango", desc: "Etho lends his full deck to Skizzleman while Bdubs/Impulse mentor and Tango runs alongside as Lackey." },
-      { id: "p8-cub1583", date: "2023-11-29", phase: "P8", cat: "rival", core: true, creator: "Cubfan135", videoId: "1b-c0jLLq0I", start: hms("36:33"), end: null, title: "Run #1583: Cub's 60-Ember Deepfrost Museum Heist (Cub Ep. 115)", desc: "Cubfan keeps the overall points race tight with a clutch 60-ember Deepfrost victory." },
-      { id: "p8-etho21", date: "2023-12-02", phase: "P8", cat: "etho", core: true, creator: "EthosLab", videoId: "3tGXhsjXGcg", start: 0, end: null, title: "HermitCraft S9#21: Phase 8 — Tryhard Mode (14 Wins in 17 Runs!)", desc: "Etho locks in to defend his overall lead, winning 14 of 17 Deadly runs (#1632–#1651), including 3 Level 4 Burning Dark extractions." },
-
-      // PHASE 9 & POST-TOURNAMENT FINALE
-      { id: "p9-etho22a", date: "2023-12-05", phase: "P9", cat: "etho", core: true, creator: "EthosLab", videoId: "MXIE9FiKtxM", start: 0, end: hms("19:15"), title: "HermitCraft S9#22 (Part 1 — Runs 9.1–9.4: Endgame Tome Farming)", desc: "Etho kicks off the final phase, shaking off a Deepfrost wipeout to bank 40, 39, and 50-ember Deadly Tome hauls." },
-      { id: "p9-pearlbeat", date: "2023-12-06", phase: "P9", cat: "rival", core: true, creator: "PearlescentMoon", videoId: "V8r0QHzwgWY", start: 0, end: null, title: "How I BEAT Decked Out | Pearl's 90-Ember Record, Bomb & Master's Key", desc: "While Etho dominates the Tome points race, Pearl solves the Burning Dark Bomb & Master's Key Hideout puzzle and sets the all-time 90-ember record (#1725)." },
-      { id: "p9-etho22b", date: "2023-12-08", phase: "P9", cat: "etho", core: true, creator: "EthosLab", videoId: "MXIE9FiKtxM", start: hms("19:15"), end: null, title: "HermitCraft S9#22 (Part 2 — Runs 9.5–9.16: Deepfrost Victory & Finale!)", desc: "Etho closes out his tournament career with three Deadly L4 wins, conquers Deepfrost on his very final run (#1831), and reflects on Decked Out 2." },
-      { id: "p9-cubfin", date: "2023-12-09", phase: "P9", cat: "rival", core: true, creator: "Cubfan135", videoId: "lDl-mPcM6PQ", start: hms("1:07:03"), end: null, title: "Decked Out 2 Finale! Cub's Final Deepfrost Escape (#1830) & Standings", desc: "Etho's closest championship rival completes his 19th Cake Room / Deepfrost escape and reviews the final scoreboard." },
-      { id: "post-race8", date: "2023-12-10", phase: "Finale", cat: "event", core: true, creator: "TangoTek2", videoId: "y7YPOHc7Eik", start: 0, end: hms("54:20"), title: "Official Results Ceremony & Fun Run #1858: 8 Hermits Race Together!", desc: "Tango announces the final tournament winners, then sends Etho, Cub, Bdubs, Doc, False, Hypno, Joe, and Scar into Deadly all at once!" },
-      { id: "post-monument", date: "2023-12-11", phase: "Finale", cat: "event", core: true, creator: "TangoTek", videoId: "V4X86ZiL7d8", start: 0, end: null, title: "Decked Out Winner and Map Reveal! (Tango Hermitcraft 9: #53)", desc: "Tango crowns Etho the Decked Out 2 Champion and builds the winner's monument." },
-      { id: "post-hide", date: "2023-12-11", phase: "Finale", cat: "event", core: true, creator: "Grian", videoId: "xUWZliADc04", start: hms("33:17"), end: hms("59:10"), title: "7-Player Deepfrost Co-Op & 3 Rounds of Dungeon Hide & Seek (Grian Ep. 50)", desc: "Etho, Gem, Grian, Cub, Bdubs, Cleo, and Tango pile into Deepfrost together, then play murderous Hide & Seek inside the citadel." },
-      { id: "post-mortem", date: "2023-12-12", phase: "Finale", cat: "vod", core: true, creator: "TangoTek2", videoId: "NlcC_Wpe5C8", start: 0, end: null, title: "Decked Out 2 Post-Mortem Chatty! What Went Right & Wrong?", desc: "Tango's full retrospective on designing Decked Out 2, card balance, and how Etho, Cub, and Pearl pushed the game to its limits." }
+    const LEGACY_KEYS = [
+      "etho_do2_playlist_state_v4",
+      "etho_do2_playlist_state_v3",
+      "etho_do2_playlist_state_v2",
+      "etho_do2_playlist_state_v1"
     ];
+    const STORAGE_KEY = "deep_frost_citadel_state_v1";
 
-    const STORAGE_KEY_V1 = "etho_do2_playlist_state_v1";
-    const STORAGE_KEY = "etho_do2_playlist_state_v2";
-
+    let basePlaylist = [];
     let state = {
-      items: DEFAULT_PLAYLIST.map(it => ({ ...it })),
+      items: [],
       overrides: {},
       addedClips: [],
+      currentId: null,
       currentIndex: 0,
       watched: {},
       lastTime: 0,
-      mode: "all",
+      mode: "core",
       phase: "ALL",
       search: "",
       autoNext: true,
       autoCut: true
     };
 
-    function applyCustomizations() {
-      const base = DEFAULT_PLAYLIST.map(it =>
-        state.overrides[it.id] ? { ...it, ...state.overrides[it.id] } : { ...it }
-      );
-      state.addedClips.forEach(clip => {
-        const idx = base.findIndex(it => it.id === clip.afterId);
-        if (idx !== -1) base.splice(idx + 1, 0, { ...clip.entry });
-        else base.push({ ...clip.entry });
-      });
-      state.items = base;
-    }
-
+    // Load saved user progress & browser overrides (migrating watched state from earlier versions if present)
     try {
-      const savedV2 = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (savedV2) {
-        state.overrides = savedV2.overrides || {};
-        state.addedClips = Array.isArray(savedV2.addedClips) ? savedV2.addedClips : [];
-        applyCustomizations();
-        state.currentIndex = Math.min(savedV2.currentIndex || 0, state.items.length - 1);
-        state.watched = savedV2.watched || {};
-        state.lastTime = savedV2.lastTime || 0;
-        state.mode = savedV2.mode || "all";
-        state.autoNext = savedV2.autoNext !== undefined ? savedV2.autoNext : true;
-        state.autoCut = savedV2.autoCut !== undefined ? savedV2.autoCut : true;
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved) {
+        state.overrides = saved.overrides || {};
+        state.addedClips = Array.isArray(saved.addedClips) ? saved.addedClips : [];
+        state.currentId = saved.currentId || null;
+        state.currentIndex = saved.currentIndex || 0;
+        state.watched = saved.watched || {};
+        state.lastTime = saved.lastTime || 0;
+        state.mode = saved.mode || "core";
+        state.autoNext = saved.autoNext !== undefined ? saved.autoNext : true;
+        state.autoCut = saved.autoCut !== undefined ? saved.autoCut : true;
       } else {
-        // Migrate watched progress & custom clips from v1 while picking up updated default timestamps
-        const savedV1 = JSON.parse(localStorage.getItem(STORAGE_KEY_V1));
-        if (savedV1) {
-          if (Array.isArray(savedV1.customItems)) {
-            savedV1.customItems.forEach((it, idx) => {
-              if (String(it.id).startsWith("custom-")) {
-                const prevId = idx > 0 ? savedV1.customItems[idx - 1].id : DEFAULT_PLAYLIST[0].id;
-                state.addedClips.push({ afterId: prevId, entry: it });
-              }
-            });
+        for (const k of LEGACY_KEYS) {
+          const prev = JSON.parse(localStorage.getItem(k));
+          if (prev) {
+            state.watched = prev.watched || {};
+            state.currentIndex = prev.currentIndex || 0;
+            state.autoNext = prev.autoNext !== undefined ? prev.autoNext : true;
+            state.autoCut = prev.autoCut !== undefined ? prev.autoCut : true;
+            break;
           }
-          applyCustomizations();
-          state.currentIndex = Math.min(savedV1.currentIndex || 0, state.items.length - 1);
-          state.watched = savedV1.watched || {};
-          state.lastTime = savedV1.lastTime || 0;
-          state.mode = savedV1.mode || "all";
-          state.autoNext = savedV1.autoNext !== undefined ? savedV1.autoNext : true;
-          state.autoCut = savedV1.autoCut !== undefined ? savedV1.autoCut : true;
         }
       }
     } catch (e) {}
 
     function saveState() {
+      const curItem = state.items[state.currentIndex];
+      if (curItem) state.currentId = curItem.id;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           overrides: state.overrides,
           addedClips: state.addedClips,
+          currentId: state.currentId,
           currentIndex: state.currentIndex,
           watched: state.watched,
           lastTime: state.lastTime,
@@ -694,11 +625,31 @@
       } catch (e) {}
     }
 
+    function applyCustomizations() {
+      const merged = basePlaylist.map(it =>
+        state.overrides[it.id] ? normalizeSegment({ ...it, ...state.overrides[it.id] }) : normalizeSegment(it)
+      );
+      state.addedClips.forEach(clip => {
+        const idx = merged.findIndex(it => it.id === clip.afterId);
+        const norm = normalizeSegment(clip.entry);
+        if (idx !== -1) merged.splice(idx + 1, 0, norm);
+        else merged.push(norm);
+      });
+      state.items = merged;
+
+      if (state.currentId) {
+        const foundIdx = state.items.findIndex(it => it.id === state.currentId);
+        if (foundIdx !== -1) state.currentIndex = foundIdx;
+      }
+      if (state.currentIndex >= state.items.length) {
+        state.currentIndex = Math.max(0, state.items.length - 1);
+      }
+    }
+
     let player = null;
     let playerReady = false;
-    // Transition guards to prevent double/triple skipping when a segment ends:
-    // - Never pass endSeconds to YT's loadVideoById (which fires duplicate/delayed ENDED events)
-    // - Keep segmentArmed = false until the new video is actively PLAYING inside its [start, end) window
+    let ytApiReady = false;
+    let playlistLoaded = false;
     let activeLoadId = 0;
     let lastLoadAt = 0;
     let segmentArmed = false;
@@ -757,23 +708,25 @@
 
     function catBadge(cat) {
       if (cat === "etho") return `<span class="badge badge-etho">Etho Series</span>`;
-      if (cat === "vod") return `<span class="badge badge-vod">Uncut VOD / Cut Run</span>`;
+      if (cat === "vod") return `<span class="badge badge-vod">Stream / Cut Run</span>`;
       if (cat === "event") return `<span class="badge badge-event">Event / Multiplayer</span>`;
       return `<span class="badge badge-rival">Rival Milestone</span>`;
     }
 
     function renderNowPlaying() {
-      const item = state.items[state.currentIndex] || state.items[0];
+      const item = state.items[state.currentIndex];
       if (!item) return;
+      const hasOverride = Boolean(state.overrides[item.id]);
       document.getElementById("np-badges").innerHTML =
         `<span class="badge badge-phase">#${state.currentIndex + 1} • ${item.phase} • ${item.date}</span>` +
         catBadge(item.cat) +
-        `<span class="badge badge-phase">${item.creator}</span>`;
+        `<span class="badge badge-phase">${item.creator}</span>` +
+        (hasOverride ? `<span class="badge badge-override" title="Modified in browser; click Edit Clip to revert to playlist.json or Export JSON to save">Edited Override</span>` : "");
       document.getElementById("np-title").textContent = item.title;
       document.getElementById("np-desc").textContent = item.desc;
 
       const winText = (item.start || item.end)
-        ? `Segment Window: ${fmtTime(item.start || 0)} → ${fmtTime(item.end)} (plays only relevant section)`
+        ? `Segment Window: ${fmtTime(item.start || 0)} → ${fmtTime(item.end)} (from playlist.json)`
         : `Segment Window: Full Video`;
       document.getElementById("np-window").textContent = winText;
 
@@ -786,7 +739,7 @@
       const list = document.getElementById("playlist-list");
       list.innerHTML = "";
       const visible = getFilteredIndices();
-      const watchedCount = Object.values(state.watched).filter(Boolean).length;
+      const watchedCount = state.items.filter(it => state.watched[it.id]).length;
       document.getElementById("stat-showing").textContent = `Showing ${visible.length} of ${state.items.length} segments`;
       document.getElementById("stat-watched").textContent = `${watchedCount} / ${state.items.length} watched`;
 
@@ -800,16 +753,17 @@
         const rangeStr = (item.start || item.end)
           ? `${fmtTime(item.start || 0)} – ${fmtTime(item.end)}`
           : "Full Video";
+        const editedMark = state.overrides[item.id] ? " ✏️" : "";
 
         div.innerHTML = `
           <div class="pl-row1">
-            <span>#${idx + 1} • <strong>${item.phase}</strong> • ${item.date} • ${item.creator}</span>
+            <span>#${idx + 1} • <strong>${item.phase}</strong> • ${item.date} • ${item.creator}${editedMark}</span>
             <input type="checkbox" class="watch-chk" title="Mark watched" ${isWat ? "checked" : ""} />
           </div>
           <div class="pl-title">${item.title}</div>
           <div class="pl-sub">
             <span>⏱ ${rangeStr}</span>
-            <span>${item.cat === "etho" ? "🟦 Etho" : item.cat === "vod" ? "🟪 Uncut/VOD" : item.cat === "event" ? "🟩 Event" : "🟧 Rival"}</span>
+            <span>${item.cat === "etho" ? "🟦 Etho" : item.cat === "vod" ? "🟪 Stream/VOD" : item.cat === "event" ? "🟩 Event" : "🟧 Rival"}</span>
           </div>
         `;
 
@@ -836,11 +790,76 @@
       return Math.floor(state.lastTime);
     }
 
+    function initPlayerIfReady() {
+      if (!ytApiReady || !playlistLoaded || player || !state.items.length) return;
+      const item = state.items[state.currentIndex] || state.items[0];
+      const initStart = computeSafeStart(item, true);
+      activeLoadId += 1;
+      lastLoadAt = Date.now();
+      segmentArmed = false;
+      advancingLock = true;
+
+      player = new YT.Player("yt-player", {
+        videoId: item.videoId,
+        playerVars: { autoplay: 0, rel: 0, modestbranding: 1, start: initStart },
+        events: {
+          onReady: () => {
+            playerReady = true;
+            renderNowPlaying();
+          },
+          onStateChange: (e) => {
+            if (
+              e.data === YT.PlayerState.ENDED &&
+              segmentArmed &&
+              !advancingLock &&
+              state.autoNext &&
+              Date.now() - lastLoadAt > 1200
+            ) {
+              advancingLock = true;
+              segmentArmed = false;
+              playNext(1);
+            }
+          },
+          onError: (e) => {
+            if ([101, 150, 153].includes(e.data)) {
+              document.getElementById("error-banner").classList.add("visible");
+            }
+          }
+        }
+      });
+    }
+
+    async function fetchPlaylistJson(preservePlayback = false) {
+      try {
+        const res = await fetch(`playlist.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const segs = Array.isArray(data) ? data : data.segments;
+        if (!Array.isArray(segs) || !segs.length) throw new Error("No segments array found in playlist.json");
+
+        basePlaylist = segs;
+        applyCustomizations();
+        playlistLoaded = true;
+        renderNowPlaying();
+        renderPlaylist();
+
+        if (!player) {
+          initPlayerIfReady();
+        } else if (!preservePlayback && playerReady) {
+          loadSegment(state.currentIndex, false, false);
+        }
+      } catch (err) {
+        document.getElementById("np-title").textContent = "Could not load playlist.json";
+        document.getElementById("np-desc").textContent =
+          `Make sure playlist.json is in the same folder as index.html and you are running via python serve.py (http://localhost:8000). Details: ${err.message}`;
+      }
+    }
+
     function loadSegment(index, autoplay = true, resumeSavedSecond = false) {
       if (index < 0 || index >= state.items.length) return;
       state.currentIndex = index;
+      state.currentId = state.items[index].id;
 
-      // Disarm end-detection until the newly requested segment actually begins playing
       activeLoadId += 1;
       lastLoadAt = Date.now();
       segmentArmed = false;
@@ -858,8 +877,6 @@
       renderPlaylist();
 
       if (player && playerReady) {
-        // Deliberately omit endSeconds here so YT doesn't emit spurious/duplicate ENDED events;
-        // our interval poller handles exact end-timestamp cuts once segmentArmed is true.
         const cfg = { videoId: item.videoId, startSeconds: startAt };
         if (autoplay) player.loadVideoById(cfg);
         else player.cueVideoById(cfg);
@@ -886,42 +903,8 @@
     document.head.appendChild(tag);
 
     window.onYouTubeIframeAPIReady = function () {
-      const item = state.items[state.currentIndex] || state.items[0];
-      const initStart = computeSafeStart(item, true);
-      activeLoadId += 1;
-      lastLoadAt = Date.now();
-      segmentArmed = false;
-      advancingLock = true;
-
-      player = new YT.Player("yt-player", {
-        videoId: item.videoId,
-        playerVars: { autoplay: 0, rel: 0, modestbranding: 1, start: initStart },
-        events: {
-          onReady: () => {
-            playerReady = true;
-            renderNowPlaying();
-          },
-          onStateChange: (e) => {
-            // Only advance on natural ENDED if the current segment was armed and actively playing
-            if (
-              e.data === YT.PlayerState.ENDED &&
-              segmentArmed &&
-              !advancingLock &&
-              state.autoNext &&
-              Date.now() - lastLoadAt > 1200
-            ) {
-              advancingLock = true;
-              segmentArmed = false;
-              playNext(1);
-            }
-          },
-          onError: (e) => {
-            if ([101, 150, 153].includes(e.data)) {
-              document.getElementById("error-banner").classList.add("visible");
-            }
-          }
-        }
-      });
+      ytApiReady = true;
+      initPlayerIfReady();
     };
 
     // Poll playback position to arm segment & enforce exact end timestamps cleanly
@@ -935,12 +918,11 @@
 
       const loadedData = (typeof player.getVideoData === "function") ? player.getVideoData() : null;
       const loadedVid = loadedData && loadedData.video_id ? loadedData.video_id : null;
-      if (loadedVid && loadedVid !== item.videoId) return; // Still transitioning from previous video
+      if (loadedVid && loadedVid !== item.videoId) return;
 
       const cur = player.getCurrentTime();
       const minStart = Math.max(0, (item.start || 0) - 3);
 
-      // Arm end-of-segment detection only once the new video is genuinely playing inside its window
       if (!segmentArmed) {
         const elapsedSinceLoad = Date.now() - lastLoadAt;
         const inWindow = cur >= minStart && (!item.end || cur < item.end - 1.0);
@@ -974,6 +956,35 @@
     document.getElementById("btn-next").onclick = () => playNext(1);
     document.getElementById("err-next-btn").onclick = () => playNext(1);
     document.getElementById("btn-replay-seg").onclick = () => loadSegment(state.currentIndex, true, false);
+    document.getElementById("btn-reload-json").onclick = () => fetchPlaylistJson(false);
+
+    // Export current merged playlist (with clean human-readable timestamps) as playlist.json
+    document.getElementById("btn-export-json").onclick = () => {
+      const exportPayload = {
+        title: "Deep Frost Citadel — Etho Decked Out 2 Chronological Playlist",
+        updated: new Date().toISOString().slice(0, 10),
+        notes: "Edit 'start' and 'end' using 'M:SS' or 'H:MM:SS' strings (or null for full video / play to end). Refresh index.html to apply.",
+        segments: state.items.map(it => ({
+          id: it.id,
+          date: it.date,
+          phase: it.phase,
+          cat: it.cat,
+          core: Boolean(it.core),
+          creator: it.creator,
+          videoId: it.videoId,
+          start: fmtTime(it.start || 0),
+          end: it.end !== null && it.end !== undefined ? fmtTime(it.end) : null,
+          title: it.title,
+          desc: it.desc
+        }))
+      };
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "playlist.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
 
     document.querySelectorAll("#mode-tabs .tab").forEach(btn => {
       if (btn.dataset.mode === state.mode) btn.classList.add("active");
@@ -992,7 +1003,7 @@
       renderPlaylist();
     });
 
-    // Modal logic for editing or adding custom clips
+    // Modals
     const modal = document.getElementById("modal-backdrop");
     const aboutModal = document.getElementById("about-modal-backdrop");
 
@@ -1012,31 +1023,47 @@
     });
 
     document.getElementById("btn-edit-cur").onclick = () => {
-      editMode = "edit";
       const it = state.items[state.currentIndex];
-      document.getElementById("modal-heading").textContent = "Edit Current Segment Timestamps";
+      if (!it) return;
+      editMode = "edit";
+      document.getElementById("modal-heading").textContent = "Edit Current Segment Override";
       document.getElementById("m-title").value = it.title;
       document.getElementById("m-vid").value = it.videoId;
+      document.getElementById("m-creator").value = it.creator || "";
       document.getElementById("m-start").value = it.start ? fmtTime(it.start) : "0:00";
       document.getElementById("m-end").value = it.end ? fmtTime(it.end) : "";
       document.getElementById("m-date").value = it.date;
       document.getElementById("m-phase").value = it.phase;
       document.getElementById("m-cat").value = it.cat;
       document.getElementById("m-desc").value = it.desc;
+      document.getElementById("m-reset-json").style.display = state.overrides[it.id] ? "inline-block" : "none";
       modal.classList.add("open");
+    };
+
+    document.getElementById("m-reset-json").onclick = () => {
+      const it = state.items[state.currentIndex];
+      if (it && state.overrides[it.id]) {
+        delete state.overrides[it.id];
+        applyCustomizations();
+        saveState();
+        modal.classList.remove("open");
+        loadSegment(state.currentIndex, true, false);
+      }
     };
 
     document.getElementById("btn-add-clip").onclick = () => {
       editMode = "add";
-      document.getElementById("modal-heading").textContent = "Add Custom Timestamped Clip (Inserted After Current)";
+      document.getElementById("modal-heading").textContent = "Add Custom Clip (Inserted After Current)";
       document.getElementById("m-title").value = "";
       document.getElementById("m-vid").value = "";
+      document.getElementById("m-creator").value = "TangoTek2";
       document.getElementById("m-start").value = "0:00";
       document.getElementById("m-end").value = "";
       document.getElementById("m-date").value = "2023-10-01";
       document.getElementById("m-phase").value = "P4";
       document.getElementById("m-cat").value = "vod";
       document.getElementById("m-desc").value = "";
+      document.getElementById("m-reset-json").style.display = "none";
       modal.classList.add("open");
     };
 
@@ -1055,8 +1082,8 @@
         date: document.getElementById("m-date").value.trim() || "2023",
         phase: document.getElementById("m-phase").value.trim() || "Custom",
         cat: document.getElementById("m-cat").value,
-        core: true,
-        creator: editMode === "edit" ? curItem.creator : "Custom",
+        core: editMode === "edit" ? curItem.core : true,
+        creator: document.getElementById("m-creator").value.trim() || "Custom",
         desc: document.getElementById("m-desc").value.trim()
       };
       if (editMode === "edit") {
@@ -1070,7 +1097,7 @@
         modal.classList.remove("open");
         loadSegment(state.currentIndex, true, false);
       } else {
-        state.addedClips.push({ afterId: curItem.id, entry });
+        state.addedClips.push({ afterId: curItem ? curItem.id : "", entry });
         applyCustomizations();
         const newIdx = state.items.findIndex(it => it.id === entry.id);
         modal.classList.remove("open");
@@ -1080,8 +1107,7 @@
     };
 
     buildPhasePills();
-    renderNowPlaying();
-    renderPlaylist();
+    fetchPlaylistJson(true);
   </script>
 </body>
 </html>
