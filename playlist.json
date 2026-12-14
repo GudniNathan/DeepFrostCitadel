@@ -142,7 +142,7 @@
       "creator": "Grian",
       "videoId": "_iHRLaZTTdk",
       "start": "0:35",
-      "end": "11:00",
+      "end": "8:54",
       "title": "Run #54 (Grian 1.4): First Medium Difficulty Victory (Grian Ep. 48)",
       "desc": "Grian claims the first Medium win in the dungeon (1:01 cart drop, 21 embers) and discovers the Pay-It-Forward crown mechanic."
     },
@@ -155,9 +155,9 @@
       "creator": "EthosLab",
       "videoId": "60Mc8HzY324",
       "start": "0:00",
-      "end": "22:45",
-      "title": "HermitCraft S9#14 (Part 1 — Day 3: Runs 1.4, 1.5 & 1.6)",
-      "desc": "Runs #106, #108 & #110 ('Ethoslay'), ending cleanly before Day 5 / Run 1.7 setup begins (23:08 cart drop)."
+      "end": "22:50",
+      "title": "HermitCraft S9#14 (Part 1 — Sept 11: Runs 1.4, 1.5 & 'Ethoslay' 1.6)",
+      "desc": "Day 3 session: entrance-beast refund on Run 1.4, Pay-It-Forward in Run 1.5, and 'Ethoslay' in Run 1.6, ending cleanly before Day 5 begins."
     },
     {
       "id": "p1-cub114",
@@ -199,6 +199,19 @@
       "desc": "Hypno retrieves the first Caves of Carnage artifact (16:28 cart drop), cutting cleanly before Run 1.9 setup (34:13 cart)."
     },
     {
+      "id": "p1-scar159",
+      "date": "2023-09-13",
+      "phase": "P1",
+      "cat": "rival",
+      "core": true,
+      "creator": "TangoTek2",
+      "videoId": "I-CZsHRQ858",
+      "start": "1:52:53",
+      "end": "2:11:00",
+      "title": "Run #159 (Scar 1.12): Scar's First Medium Run (Tango DM Stream)",
+      "desc": "Scar's first Medium difficulty run (1:52:53 in Tango's VOD, before Run #160 at 2:11:15), noted in Tracked Out as his first Medium attempt."
+    },
+    {
       "id": "p1-lobby5-pre",
       "date": "2023-09-13",
       "phase": "P1",
@@ -219,10 +232,10 @@
       "core": true,
       "creator": "EthosLab",
       "videoId": "60Mc8HzY324",
-      "start": "22:45",
-      "end": "38:05",
-      "title": "HermitCraft S9#14 (Part 2 — Day 5: Run 1.7 Caves of Carnage Win)",
-      "desc": "Etho's first successful Level 2 artifact extraction (#161, 23:08 cart drop, 25 embers), ending before Day 7 / Run 1.8 setup (38:33 cart)."
+      "start": "22:50",
+      "end": "38:10",
+      "title": "HermitCraft S9#14 (Part 2 — Sept 13: Run 1.7 First Level 2 Victory)",
+      "desc": "Day 5 session: Etho's first successful Level 2 artifact extraction (25 embers), choosing 3 Common cards over 1 Uncommon, ending before Day 7."
     },
     {
       "id": "p1-lobby5-post",
@@ -271,10 +284,10 @@
       "core": true,
       "creator": "EthosLab",
       "videoId": "60Mc8HzY324",
-      "start": "38:05",
-      "end": "1:03:10",
-      "title": "HermitCraft S9#14 (Part 3A — Day 7: Runs 1.8–1.12)",
-      "desc": "Etho buys Pay to Win and reaches the Cake Room across Runs #222–#226, pausing right before Run 1.13 setup (1:03:30 cart)."
+      "start": "38:10",
+      "end": "1:03:15",
+      "title": "HermitCraft S9#14 (Part 3A — Sept 15: Runs 1.8–1.12 & Cake Room)",
+      "desc": "Day 7 opening stretch: Pay to Win, reaching the Cake Room (1.10), and crown/shard shopping through Run 1.12, pausing before Run 1.13."
     },
     {
       "id": "p1-nerf",
@@ -297,10 +310,10 @@
       "core": true,
       "creator": "EthosLab",
       "videoId": "60Mc8HzY324",
-      "start": "1:03:10",
+      "start": "1:03:15",
       "end": null,
-      "title": "HermitCraft S9#14 (Part 3B — Day 7: Runs 1.13, 1.14 & Phase 1 Wrap-Up)",
-      "desc": "Etho finishes Phase 1 with 21-ember and 23-ember victories (#227 & #228, accidentally wearing armor) and ties for 2nd place."
+      "title": "HermitCraft S9#14 (Part 3B — Sept 15: Runs 1.13, 1.14 & Phase 1 Wrap-Up)",
+      "desc": "Day 7 closing runs: 21-ember and 23-ember wins (accidentally wearing armor on 1.14) and tying for 2nd place in Phase 1."
     },
     {
       "id": "p1-thunder",
