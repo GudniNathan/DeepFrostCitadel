@@ -9,6 +9,7 @@
       --bg: #0b1017;
       --panel: #131c27;
       --panel-alt: #192534;
+      --panel-hover: #203044;
       --border: #26384d;
       --cyan: #38bdf8;
       --cyan-dim: rgba(56, 189, 248, 0.14);
@@ -18,6 +19,7 @@
       --green: #34d399;
       --text: #e2e8f0;
       --muted: #94a3b8;
+      --header-h: 57px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html {
@@ -33,92 +35,207 @@
       display: flex;
       flex-direction: column;
     }
+
+    /* Subtle dark scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #26384d; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #385270; }
+
+    /* Compact, single-row header */
     header {
-      padding: 14px 22px;
-      background: rgba(19, 28, 39, 0.92);
+      min-height: var(--header-h);
+      padding: 10px 20px;
+      background: rgba(19, 28, 39, 0.94);
       border-bottom: 1px solid var(--border);
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
       backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
     }
     .brand h1 {
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       font-weight: 700;
       letter-spacing: 0.01em;
       color: #f8fafc;
+      white-space: nowrap;
     }
     .brand h1 span { color: var(--cyan); }
-    .brand p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 820px) {
+      .brand-sub { display: none; }
+    }
+
     .controls-top {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
+    }
+    .toggle-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
     }
     .toggle-label {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      color: var(--text);
-      background: var(--panel-alt);
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 4px 9px;
+      border-radius: 5px;
       cursor: pointer;
       user-select: none;
+      transition: all 0.14s ease;
+      white-space: nowrap;
     }
+    .toggle-label:hover { color: var(--text); }
+    .toggle-label:has(input:checked) {
+      background: rgba(56, 189, 248, 0.13);
+      color: #f1f5f9;
+    }
+    .toggle-label input {
+      accent-color: var(--cyan);
+      cursor: pointer;
+      margin: 0;
+    }
+
     button, .btn {
       background: var(--panel-alt);
       color: var(--text);
       border: 1px solid var(--border);
       padding: 6px 11px;
-      border-radius: 6px;
-      font-size: 0.8rem;
+      border-radius: 7px;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
       transition: all 0.15s ease;
     }
     button:hover, .btn:hover {
       border-color: var(--cyan);
-      background: #203044;
+      background: var(--panel-hover);
     }
-    button.primary {
+    button.primary, .btn.primary {
       background: var(--cyan);
       color: #06121d;
       border-color: var(--cyan);
     }
-    button.primary:hover { background: #7dd3fc; }
+    button.primary:hover, .btn.primary:hover { background: #7dd3fc; }
+    button.subtle {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+      padding: 4px 9px;
+      font-size: 0.74rem;
+    }
+    button.subtle:hover {
+      color: var(--text);
+      border-color: var(--cyan);
+      background: var(--panel-alt);
+    }
 
+    /* Tools Dropdown Menu */
+    .dropdown { position: relative; }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      min-width: 215px;
+      padding: 5px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      z-index: 45;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .dropdown-menu.open { display: flex; }
+    .dropdown-item {
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 0.79rem;
+      font-weight: 500;
+      color: var(--text);
+      width: 100%;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+    .dropdown-item:hover {
+      background: var(--panel-alt);
+      border: none;
+      color: var(--cyan);
+    }
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 3px 4px;
+    }
+
+    /* Main Grid */
     .layout {
       display: grid;
-      grid-template-columns: 1fr 430px;
+      grid-template-columns: 1fr 425px;
       flex: 1;
-      min-height: calc(100vh - 65px);
+      min-height: calc(100vh - var(--header-h));
     }
     @media (max-width: 1080px) {
       .layout { grid-template-columns: 1fr; }
+      header { flex-wrap: wrap; }
     }
 
     .player-col {
-      padding: 20px;
+      padding: 18px 22px;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      min-width: 0;
     }
     .video-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
+      max-height: calc(100vh - 245px);
       background: #000;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--border);
       box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+    }
+    @media (max-width: 1080px) {
+      .video-wrap { max-height: none; }
     }
     #yt-player { width: 100%; height: 100%; }
     .error-banner {
@@ -135,14 +252,31 @@
     }
     .error-banner.visible { display: flex; }
 
+    /* Now Playing Card */
     .now-playing {
+      position: relative;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px 18px;
+      padding: 15px 18px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
+      overflow: hidden;
+    }
+    .seg-progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(38, 56, 77, 0.55);
+    }
+    .seg-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), #818cf8);
+      transition: width 0.25s linear;
     }
     .np-top {
       display: flex;
@@ -153,7 +287,7 @@
     }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .badge {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
@@ -167,8 +301,8 @@
     .badge-phase { background: #1e293b; color: #cbd5e1; }
     .badge-override { background: rgba(250,204,21,0.16); color: #facc15; border: 1px solid rgba(250,204,21,0.35); }
 
-    .np-title { font-size: 1.1rem; font-weight: 700; color: #fff; }
-    .np-desc { font-size: 0.88rem; color: #cbd5e1; line-height: 1.45; }
+    .np-title { font-size: 1.06rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .np-desc { font-size: 0.86rem; color: #cbd5e1; line-height: 1.45; }
     .np-meta {
       display: flex;
       flex-wrap: wrap;
@@ -177,66 +311,121 @@
       gap: 10px;
       padding-top: 8px;
       border-top: 1px solid var(--border);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
     }
-    .nav-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .np-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-btns { display: flex; flex-wrap: wrap; gap: 6px; }
 
+    /* Sidebar */
     .sidebar {
       background: var(--panel);
       border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      max-height: calc(100vh - 65px);
+      height: calc(100vh - var(--header-h));
+      position: sticky;
+      top: var(--header-h);
     }
     @media (max-width: 1080px) {
-      .sidebar { max-height: 650px; border-left: none; border-top: 1px solid var(--border); }
+      .sidebar {
+        position: static;
+        height: 640px;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
     }
     .filters {
-      padding: 12px 14px;
+      padding: 12px 13px 10px;
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-    .mode-tabs, .phase-pills {
-      display: flex;
-      flex-wrap: wrap;
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 5px;
     }
+    .phase-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
     .tab, .pill {
-      padding: 4px 8px;
-      font-size: 0.74rem;
-      border-radius: 5px;
+      padding: 5px 8px;
+      font-size: 0.73rem;
+      border-radius: 6px;
       background: var(--panel-alt);
       border: 1px solid var(--border);
       color: var(--muted);
       cursor: pointer;
+      justify-content: center;
     }
+    .pill { padding: 3px 7px; font-size: 0.71rem; border-radius: 5px; }
     .tab.active, .pill.active {
       background: var(--cyan-dim);
       color: var(--cyan);
       border-color: var(--cyan);
     }
+
     .search-row {
+      position: relative;
       display: flex;
-      gap: 6px;
+      align-items: center;
     }
     .search-row input {
-      flex: 1;
+      width: 100%;
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 6px 10px;
+      padding: 6px 28px 6px 10px;
       border-radius: 6px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
+      outline: none;
+      transition: border-color 0.14s ease;
     }
+    .search-row input:focus { border-color: var(--cyan); }
+    .search-clear {
+      display: none;
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 2px 6px;
+      font-size: 0.9rem;
+      line-height: 1;
+      border-radius: 4px;
+    }
+    .search-clear:hover { background: var(--panel-alt); color: var(--text); border: none; }
+    .search-clear.visible { display: inline-flex; }
+
     .playlist-stats {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
+      align-items: center;
     }
+    .stat-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .jump-cur-btn {
+      background: transparent;
+      border: none;
+      color: var(--cyan);
+      padding: 0;
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+    .jump-cur-btn:hover { background: transparent; border: none; text-decoration: underline; }
 
     .playlist-list {
       overflow-y: auto;
@@ -247,7 +436,7 @@
       gap: 6px;
     }
     .pl-item {
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 8px;
       background: var(--panel-alt);
       border: 1px solid transparent;
@@ -262,24 +451,24 @@
       background: rgba(56, 189, 248, 0.12);
       border-color: var(--cyan);
     }
-    .pl-item.watched { opacity: 0.62; }
+    .pl-item.watched { opacity: 0.6; }
     .pl-item.watched.active { opacity: 1; }
     .pl-row1 {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--muted);
     }
     .pl-title {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       color: #f1f5f9;
       line-height: 1.3;
     }
     .pl-sub {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
@@ -307,11 +496,12 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       width: 100%;
-      max-width: 480px;
+      max-width: 490px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.6);
     }
     .modal h3 { font-size: 1.05rem; color: #f8fafc; }
     .modal-about { max-width: 560px; line-height: 1.55; }
@@ -333,7 +523,21 @@
       letter-spacing: 0.04em;
       color: var(--cyan);
     }
-    .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.79rem; color: var(--muted); }
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grab-time-btn {
+      background: transparent;
+      border: none;
+      color: var(--cyan);
+      padding: 0;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .grab-time-btn:hover { background: transparent; border: none; text-decoration: underline; }
     .field input, .field select, .field textarea {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -341,7 +545,9 @@
       padding: 7px 9px;
       border-radius: 6px;
       font-size: 0.82rem;
+      outline: none;
     }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--cyan); }
     .modal-actions {
       display: flex;
       justify-content: space-between;
@@ -355,21 +561,31 @@
 <body>
   <header>
     <div class="brand">
-      <h1>❄️ <span>Deep Frost Citadel</span> — Etho Decked Out 2 Chronological Player</h1>
-      <p>Complete Etho Series + Omitted Run + Post-Run Stream Discussions + Competitor Milestones + Guest &amp; Post-Game Events</p>
+      <h1>❄️ <span>Deep Frost Citadel</span></h1>
+      <span class="brand-sub">Etho's Decked Out 2 Chronological Player</span>
     </div>
     <div class="controls-top">
-      <label class="toggle-label" title="Automatically jump to next playlist item when segment ends">
-        <input type="checkbox" id="chk-autonext" checked /> Auto-Advance
-      </label>
-      <label class="toggle-label" title="Automatically stop timestamped segments at their End timestamp">
-        <input type="checkbox" id="chk-autocut" checked /> Enforce End Timestamps
-      </label>
-      <button id="btn-edit-cur" title="Edit this segment in browser &amp; optionally export updated playlist.json">✏️ Edit Clip</button>
-      <button id="btn-add-clip">+ Add Clip</button>
-      <button id="btn-export-json" title="Download your current playlist (including any browser edits) as playlist.json">⬇ Export JSON</button>
-      <button id="btn-reload-json" title="Re-fetch playlist.json from disk">↻ Reload JSON</button>
-      <button id="btn-about">ℹ️ About</button>
+      <div class="toggle-group">
+        <label class="toggle-label" title="Automatically advance to the next segment when the current one finishes">
+          <input type="checkbox" id="chk-autonext" checked /> Auto-Next
+        </label>
+        <label class="toggle-label" title="Stop timestamped clips at their End timestamp">
+          <input type="checkbox" id="chk-autocut" checked /> Auto-Cut
+        </label>
+      </div>
+
+      <div class="dropdown" id="tools-dropdown">
+        <button id="btn-tools-menu" title="Add clips, reload playlist.json, or export changes">⚙️ Playlist ▾</button>
+        <div class="dropdown-menu" id="tools-menu">
+          <button class="dropdown-item" id="btn-add-clip">➕ Add Custom Clip...</button>
+          <button class="dropdown-item" id="btn-edit-cur-menu">✏️ Edit Current Clip... (E)</button>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item" id="btn-reload-json">↻ Reload playlist.json</button>
+          <button class="dropdown-item" id="btn-export-json">⬇ Export playlist.json</button>
+        </div>
+      </div>
+
+      <button id="btn-about" title="About Deep Frost Citadel &amp; Community Credits">ℹ️ About</button>
     </div>
   </header>
 
@@ -390,20 +606,26 @@
       </div>
 
       <section class="now-playing">
+        <div class="seg-progress-track">
+          <div class="seg-progress-bar" id="seg-progress-bar"></div>
+        </div>
         <div class="np-top">
           <div class="badges" id="np-badges"></div>
           <div class="nav-btns">
-            <button id="btn-prev">⏮ Prev</button>
-            <button id="btn-replay-seg">↺ Restart Segment</button>
-            <button id="btn-next" class="primary">Next Segment ⏭</button>
-            <a id="btn-open-yt" class="btn" target="_blank" rel="noopener">YouTube ↗</a>
+            <button id="btn-prev" title="Previous Segment ([)">⏮ Prev</button>
+            <button id="btn-replay-seg" title="Restart current segment from its start timestamp">↺ Restart</button>
+            <button id="btn-next" class="primary" title="Next Segment (])">Next ⏭</button>
+            <a id="btn-open-yt" class="btn" target="_blank" rel="noopener" title="Open current start timestamp on YouTube">YouTube ↗</a>
           </div>
         </div>
         <div class="np-title" id="np-title">Loading playlist.json...</div>
         <div class="np-desc" id="np-desc"></div>
         <div class="np-meta">
           <span id="np-window">Segment Window: --</span>
-          <span id="np-live-pos">Playback: --</span>
+          <div class="np-meta-right">
+            <span id="np-live-pos">Playback: --</span>
+            <button id="btn-edit-cur" class="subtle" title="Edit this segment's timestamps or details (Shortcut: E)">✏️ Edit Timestamps</button>
+          </div>
         </div>
       </section>
     </main>
@@ -419,10 +641,15 @@
         <div class="phase-pills" id="phase-pills"></div>
         <div class="search-row">
           <input type="text" id="search-input" placeholder="Search Hermit, run #, card, warden, phase..." />
+          <button class="search-clear" id="search-clear" title="Clear search">×</button>
         </div>
         <div class="playlist-stats">
           <span id="stat-showing">Loading...</span>
-          <span id="stat-watched">0 watched</span>
+          <div class="stat-right">
+            <button class="jump-cur-btn" id="btn-jump-cur" title="Scroll playlist to the active segment">🎯 Current</button>
+            <span>•</span>
+            <span id="stat-watched">0 watched</span>
+          </div>
         </div>
       </div>
       <div class="playlist-list" id="playlist-list"></div>
@@ -449,11 +676,17 @@
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div class="field">
-          <label>Start (H:MM:SS or MM:SS)</label>
+          <div class="field-label-row">
+            <label>Start (H:MM:SS or MM:SS)</label>
+            <button type="button" class="grab-time-btn" id="btn-grab-start" title="Fill with current player timestamp">Use Player Time</button>
+          </div>
           <input type="text" id="m-start" placeholder="0:00" />
         </div>
         <div class="field">
-          <label>End (leave blank for end of video)</label>
+          <div class="field-label-row">
+            <label>End (blank = end of video)</label>
+            <button type="button" class="grab-time-btn" id="btn-grab-end" title="Fill with current player timestamp">Use Player Time</button>
+          </div>
           <input type="text" id="m-end" placeholder="End of video" />
         </div>
       </div>
@@ -509,9 +742,9 @@
         </p>
       </div>
       <div class="about-box">
-        <h4>⚙️ Editing Timestamps via <code>playlist.json</code></h4>
+        <h4>⚙️ Editing Timestamps &amp; Shortcuts</h4>
         <p>
-          All video IDs, descriptions, and <code>"M:SS"</code> / <code>"H:MM:SS"</code> timestamps live in <code>playlist.json</code> right next to <code>index.html</code>. Edit <code>playlist.json</code> directly (then refresh or click <strong>↻ Reload JSON</strong>), or tweak clips in the UI and click <strong>⬇ Export JSON</strong> to save an updated <code>playlist.json</code> file!
+          All video IDs, descriptions, and <code>"M:SS"</code> / <code>"H:MM:SS"</code> timestamps live in <code>playlist.json</code> next to <code>index.html</code>. Edit <code>playlist.json</code> directly and click <strong>⚙️ Playlist ▾ → Reload playlist.json</strong>, or click <strong>✏️ Edit Timestamps</strong> on any clip (shortcut: <code>E</code>; use <code>[</code> and <code>]</code> for Prev/Next) and export an updated <code>playlist.json</code>!
         </p>
       </div>
       <div class="modal-actions">
@@ -580,7 +813,6 @@
       autoCut: true
     };
 
-    // Load saved user progress & browser overrides (migrating watched state from earlier versions if present)
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (saved) {
@@ -721,13 +953,13 @@
         `<span class="badge badge-phase">#${state.currentIndex + 1} • ${item.phase} • ${item.date}</span>` +
         catBadge(item.cat) +
         `<span class="badge badge-phase">${item.creator}</span>` +
-        (hasOverride ? `<span class="badge badge-override" title="Modified in browser; click Edit Clip to revert to playlist.json or Export JSON to save">Edited Override</span>` : "");
+        (hasOverride ? `<span class="badge badge-override" title="Modified in browser; click Edit Timestamps to revert or Playlist -> Export JSON to save">Edited Override</span>` : "");
       document.getElementById("np-title").textContent = item.title;
       document.getElementById("np-desc").textContent = item.desc;
 
       const winText = (item.start || item.end)
-        ? `Segment Window: ${fmtTime(item.start || 0)} → ${fmtTime(item.end)} (from playlist.json)`
-        : `Segment Window: Full Video`;
+        ? `Window: ${fmtTime(item.start || 0)} → ${fmtTime(item.end)}`
+        : `Window: Full Video`;
       document.getElementById("np-window").textContent = winText;
 
       const ytUrl = `https://www.youtube.com/watch?v=${item.videoId}${item.start ? `&t=${item.start}s` : ""}`;
@@ -735,13 +967,18 @@
       document.getElementById("err-yt-link").href = ytUrl;
     }
 
-    function renderPlaylist() {
+    function scrollActiveIntoView() {
+      const activeEl = document.querySelector("#playlist-list .pl-item.active");
+      if (activeEl) activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+
+    function renderPlaylist(autoScroll = true) {
       const list = document.getElementById("playlist-list");
       list.innerHTML = "";
       const visible = getFilteredIndices();
       const watchedCount = state.items.filter(it => state.watched[it.id]).length;
-      document.getElementById("stat-showing").textContent = `Showing ${visible.length} of ${state.items.length} segments`;
-      document.getElementById("stat-watched").textContent = `${watchedCount} / ${state.items.length} watched`;
+      document.getElementById("stat-showing").textContent = `Showing ${visible.length} of ${state.items.length}`;
+      document.getElementById("stat-watched").textContent = `${watchedCount} watched`;
 
       visible.forEach(idx => {
         const item = state.items[idx];
@@ -772,15 +1009,14 @@
           e.stopPropagation();
           state.watched[item.id] = chk.checked;
           saveState();
-          renderPlaylist();
+          renderPlaylist(false);
         });
 
         div.addEventListener("click", () => loadSegment(idx, true));
         list.appendChild(div);
       });
 
-      const activeEl = list.querySelector(".pl-item.active");
-      if (activeEl) activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (autoScroll) scrollActiveIntoView();
     }
 
     function computeSafeStart(item, useSavedTime) {
@@ -866,12 +1102,13 @@
       advancingLock = true;
 
       document.getElementById("error-banner").classList.remove("visible");
+      document.getElementById("seg-progress-bar").style.width = "0%";
 
       const item = state.items[index];
       const startAt = computeSafeStart(item, resumeSavedSecond);
 
       state.lastTime = startAt;
-      document.getElementById("np-live-pos").textContent = "Playback: Loading segment...";
+      document.getElementById("np-live-pos").textContent = "Playback: Loading...";
       saveState();
       renderNowPlaying();
       renderPlaylist();
@@ -907,7 +1144,7 @@
       initPlayerIfReady();
     };
 
-    // Poll playback position to arm segment & enforce exact end timestamps cleanly
+    // Poll playback position to arm segment, update progress bar & enforce exact end timestamps
     setInterval(() => {
       if (!player || !playerReady || typeof player.getCurrentTime !== "function") return;
       const st = player.getPlayerState();
@@ -935,8 +1172,16 @@
       }
 
       state.lastTime = cur;
+      const segStart = item.start || 0;
+      const totalDur = (typeof player.getDuration === "function") ? player.getDuration() : 0;
+      const segEnd = item.end || totalDur || 0;
+      if (segEnd > segStart) {
+        const pct = Math.min(100, Math.max(0, ((cur - segStart) / (segEnd - segStart)) * 100));
+        document.getElementById("seg-progress-bar").style.width = `${pct.toFixed(1)}%`;
+      }
+
       document.getElementById("np-live-pos").textContent =
-        `Playback: ${fmtTime(cur)}${item.end ? ` / Cut at ${fmtTime(item.end)}` : ""}`;
+        `${fmtTime(cur)}${item.end ? ` / ${fmtTime(item.end)}` : (totalDur ? ` / ${fmtTime(totalDur)}` : "")}`;
 
       if (Math.floor(cur) % 5 === 0) saveState();
 
@@ -951,14 +1196,36 @@
       }
     }, 250);
 
+    // Dropdown Menu Logic
+    const toolsBtn = document.getElementById("btn-tools-menu");
+    const toolsMenu = document.getElementById("tools-menu");
+    toolsBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      toolsMenu.classList.toggle("open");
+    });
+    document.addEventListener("click", () => toolsMenu.classList.remove("open"));
+
     // UI Controls
     document.getElementById("btn-prev").onclick = () => playNext(-1);
     document.getElementById("btn-next").onclick = () => playNext(1);
     document.getElementById("err-next-btn").onclick = () => playNext(1);
     document.getElementById("btn-replay-seg").onclick = () => loadSegment(state.currentIndex, true, false);
+    document.getElementById("btn-jump-cur").onclick = () => {
+      const item = state.items[state.currentIndex];
+      if (item && !itemMatchesFilter(item)) {
+        state.phase = "ALL";
+        state.search = "";
+        document.getElementById("search-input").value = "";
+        document.getElementById("search-clear").classList.remove("visible");
+        buildPhasePills();
+        renderPlaylist(true);
+      } else {
+        scrollActiveIntoView();
+      }
+    };
     document.getElementById("btn-reload-json").onclick = () => fetchPlaylistJson(false);
 
-    // Export current merged playlist (with clean human-readable timestamps) as playlist.json
+    // Export current merged playlist as playlist.json
     document.getElementById("btn-export-json").onclick = () => {
       const exportPayload = {
         title: "Deep Frost Citadel — Etho Decked Out 2 Chronological Playlist",
@@ -998,12 +1265,21 @@
       };
     });
 
-    document.getElementById("search-input").addEventListener("input", e => {
+    const searchInput = document.getElementById("search-input");
+    const searchClear = document.getElementById("search-clear");
+    searchInput.addEventListener("input", e => {
       state.search = e.target.value.trim();
-      renderPlaylist();
+      searchClear.classList.toggle("visible", Boolean(state.search));
+      renderPlaylist(false);
+    });
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      state.search = "";
+      searchClear.classList.remove("visible");
+      renderPlaylist(true);
     });
 
-    // Modals
+    // Modals & Timestamp Grabbers
     const modal = document.getElementById("modal-backdrop");
     const aboutModal = document.getElementById("about-modal-backdrop");
 
@@ -1015,18 +1291,12 @@
     modal.addEventListener("click", e => {
       if (e.target === modal) modal.classList.remove("open");
     });
-    document.addEventListener("keydown", e => {
-      if (e.key === "Escape") {
-        modal.classList.remove("open");
-        aboutModal.classList.remove("open");
-      }
-    });
 
-    document.getElementById("btn-edit-cur").onclick = () => {
+    function openEditCurrentModal() {
       const it = state.items[state.currentIndex];
       if (!it) return;
       editMode = "edit";
-      document.getElementById("modal-heading").textContent = "Edit Current Segment Override";
+      document.getElementById("modal-heading").textContent = "Edit Current Segment Timestamps";
       document.getElementById("m-title").value = it.title;
       document.getElementById("m-vid").value = it.videoId;
       document.getElementById("m-creator").value = it.creator || "";
@@ -1038,6 +1308,20 @@
       document.getElementById("m-desc").value = it.desc;
       document.getElementById("m-reset-json").style.display = state.overrides[it.id] ? "inline-block" : "none";
       modal.classList.add("open");
+    }
+
+    document.getElementById("btn-edit-cur").onclick = openEditCurrentModal;
+    document.getElementById("btn-edit-cur-menu").onclick = openEditCurrentModal;
+
+    document.getElementById("btn-grab-start").onclick = () => {
+      if (player && playerReady && typeof player.getCurrentTime === "function") {
+        document.getElementById("m-start").value = fmtTime(player.getCurrentTime());
+      }
+    };
+    document.getElementById("btn-grab-end").onclick = () => {
+      if (player && playerReady && typeof player.getCurrentTime === "function") {
+        document.getElementById("m-end").value = fmtTime(player.getCurrentTime());
+      }
     };
 
     document.getElementById("m-reset-json").onclick = () => {
@@ -1105,6 +1389,26 @@
       }
       saveState();
     };
+
+    // Keyboard shortcuts when not typing in inputs
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        modal.classList.remove("open");
+        aboutModal.classList.remove("open");
+        toolsMenu.classList.remove("open");
+        return;
+      }
+      const tag = (document.activeElement && document.activeElement.tagName) || "";
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || modal.classList.contains("open") || aboutModal.classList.contains("open")) {
+        return;
+      }
+      if (e.key === "[") playNext(-1);
+      else if (e.key === "]") playNext(1);
+      else if (e.key === "e" || e.key === "E") {
+        e.preventDefault();
+        openEditCurrentModal();
+      }
+    });
 
     buildPhasePills();
     fetchPlaylistJson(true);
