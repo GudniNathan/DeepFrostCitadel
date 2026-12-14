@@ -25,9 +25,11 @@
     html {
       background-color: var(--bg);
       color-scheme: dark;
+      overflow-x: clip;
     }
     body {
       background-color: var(--bg);
+      overflow-x: clip;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: radial-gradient(circle at top right, #132338 0%, var(--bg) 55%);
       color: var(--text);
@@ -87,8 +89,16 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-shrink: 0;
+      flex-shrink: 1;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
+    .controls-top::-webkit-scrollbar { display: none; }
+    .controls-top > * { flex-shrink: 0; }
     .toggle-group {
       display: inline-flex;
       align-items: center;
@@ -162,20 +172,20 @@
       background: var(--panel-alt);
     }
 
-    /* Tools Dropdown Menu */
+    /* Tools Dropdown Menu (fixed-positioned dynamically so horizontal header scrolling never clips it) */
     .dropdown { position: relative; }
     .dropdown-menu {
       display: none;
-      position: absolute;
-      right: 0;
-      top: calc(100% + 6px);
+      position: fixed;
+      top: 52px;
+      right: 16px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 9px;
       min-width: 215px;
       padding: 5px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
-      z-index: 45;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      z-index: 60;
       flex-direction: column;
       gap: 2px;
     }
@@ -213,7 +223,84 @@
     }
     @media (max-width: 1080px) {
       .layout { grid-template-columns: 1fr; }
-      header { flex-wrap: wrap; }
+    }
+    @media (max-width: 680px) {
+      header {
+        flex-wrap: wrap;
+        padding: 9px 14px;
+        gap: 8px 12px;
+      }
+      .brand { width: 100%; }
+      .controls-top {
+        width: 100%;
+        padding-bottom: 2px;
+      }
+      .player-col { padding: 12px 14px; }
+    }
+
+    /* Mobile Bottom Toast Notification on Segment Switch */
+    .mobile-toast {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 16px;
+      max-width: 460px;
+      margin: 0 auto;
+      background: rgba(19, 28, 39, 0.96);
+      border: 1px solid var(--cyan);
+      border-radius: 10px;
+      padding: 10px 13px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 55;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .mobile-toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .toast-body {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .toast-kicker {
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--cyan);
+    }
+    .toast-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 2px 6px;
+      font-size: 1rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .toast-close:hover {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: none;
     }
 
     .player-col {
@@ -576,13 +663,6 @@
 
       <div class="dropdown" id="tools-dropdown">
         <button id="btn-tools-menu" title="Add clips, reload playlist.json, or export changes">⚙️ Playlist ▾</button>
-        <div class="dropdown-menu" id="tools-menu">
-          <button class="dropdown-item" id="btn-add-clip">➕ Add Custom Clip...</button>
-          <button class="dropdown-item" id="btn-edit-cur-menu">✏️ Edit Current Clip... (E)</button>
-          <div class="dropdown-divider"></div>
-          <button class="dropdown-item" id="btn-reload-json">↻ Reload playlist.json</button>
-          <button class="dropdown-item" id="btn-export-json">⬇ Export playlist.json</button>
-        </div>
       </div>
 
       <button id="btn-about" title="About Deep Frost Citadel &amp; Community Credits">ℹ️ About</button>
@@ -654,6 +734,24 @@
       </div>
       <div class="playlist-list" id="playlist-list"></div>
     </aside>
+  </div>
+
+  <!-- Floating Playlist Dropdown Menu (outside header scroller so it is never clipped) -->
+  <div class="dropdown-menu" id="tools-menu">
+    <button class="dropdown-item" id="btn-add-clip">➕ Add Custom Clip...</button>
+    <button class="dropdown-item" id="btn-edit-cur-menu">✏️ Edit Current Clip... (E)</button>
+    <div class="dropdown-divider"></div>
+    <button class="dropdown-item" id="btn-reload-json">↻ Reload playlist.json</button>
+    <button class="dropdown-item" id="btn-export-json">⬇ Export playlist.json</button>
+  </div>
+
+  <!-- Mobile Bottom Toast Notification -->
+  <div class="mobile-toast" id="mobile-toast" role="status" aria-live="polite">
+    <div class="toast-body">
+      <div class="toast-kicker" id="toast-kicker">Now Playing</div>
+      <div class="toast-title" id="toast-title">--</div>
+    </div>
+    <button class="toast-close" id="toast-close" title="Dismiss">×</button>
   </div>
 
   <!-- Edit / Add Modal -->
@@ -967,9 +1065,45 @@
       document.getElementById("err-yt-link").href = ytUrl;
     }
 
-    function scrollActiveIntoView() {
-      const activeEl = document.querySelector("#playlist-list .pl-item.active");
-      if (activeEl) activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    function isMobileStackedLayout() {
+      return window.matchMedia("(max-width: 1080px)").matches;
+    }
+
+    // Scroll ONLY the #playlist-list container (never the outer window/document!)
+    function scrollPlaylistContainerToActive(forceOnMobile = false) {
+      if (isMobileStackedLayout() && !forceOnMobile) return;
+      const list = document.getElementById("playlist-list");
+      const activeEl = list ? list.querySelector(".pl-item.active") : null;
+      if (!list || !activeEl) return;
+
+      const listRect = list.getBoundingClientRect();
+      const itemRect = activeEl.getBoundingClientRect();
+      if (itemRect.top < listRect.top) {
+        list.scrollTo({
+          top: list.scrollTop + (itemRect.top - listRect.top) - 8,
+          behavior: "smooth"
+        });
+      } else if (itemRect.bottom > listRect.bottom) {
+        list.scrollTo({
+          top: list.scrollTop + (itemRect.bottom - listRect.bottom) + 8,
+          behavior: "smooth"
+        });
+      }
+    }
+
+    let toastTimer = null;
+    function showMobileSwitchToast(item, index) {
+      if (!isMobileStackedLayout() || !item) return;
+      const toast = document.getElementById("mobile-toast");
+      const rangeStr = (item.start || item.end)
+        ? `${fmtTime(item.start || 0)}–${fmtTime(item.end)}`
+        : "Full";
+      document.getElementById("toast-kicker").textContent =
+        `Now Playing • #${index + 1} (${item.phase} • ${rangeStr})`;
+      document.getElementById("toast-title").textContent = item.title;
+      toast.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 4000);
     }
 
     function renderPlaylist(autoScroll = true) {
@@ -1016,7 +1150,7 @@
         list.appendChild(div);
       });
 
-      if (autoScroll) scrollActiveIntoView();
+      if (autoScroll) scrollPlaylistContainerToActive(false);
     }
 
     function computeSafeStart(item, useSavedTime) {
@@ -1111,7 +1245,16 @@
       document.getElementById("np-live-pos").textContent = "Playback: Loading...";
       saveState();
       renderNowPlaying();
-      renderPlaylist();
+      renderPlaylist(!isMobileStackedLayout());
+
+      if (isMobileStackedLayout()) {
+        // Keep focus on the video player on mobile (scroll back up smoothly if user tapped an item down in the playlist)
+        const playerCol = document.querySelector(".player-col");
+        if (playerCol && playerCol.getBoundingClientRect().top < -40) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        if (autoplay) showMobileSwitchToast(item, index);
+      }
 
       if (player && playerReady) {
         const cfg = { videoId: item.videoId, startSeconds: startAt };
@@ -1196,14 +1339,33 @@
       }
     }, 250);
 
-    // Dropdown Menu Logic
+    // Dropdown Menu Logic (dynamically anchored to button so horizontal header scroll never clips it)
     const toolsBtn = document.getElementById("btn-tools-menu");
     const toolsMenu = document.getElementById("tools-menu");
+    function positionToolsMenu() {
+      const r = toolsBtn.getBoundingClientRect();
+      toolsMenu.style.top = `${Math.round(r.bottom + 6)}px`;
+      const rightOffset = Math.max(10, window.innerWidth - r.right);
+      toolsMenu.style.right = `${Math.round(rightOffset)}px`;
+    }
     toolsBtn.addEventListener("click", e => {
       e.stopPropagation();
-      toolsMenu.classList.toggle("open");
+      const willOpen = !toolsMenu.classList.contains("open");
+      if (willOpen) positionToolsMenu();
+      toolsMenu.classList.toggle("open", willOpen);
+    });
+    document.querySelector(".controls-top").addEventListener("scroll", () => {
+      if (toolsMenu.classList.contains("open")) positionToolsMenu();
+    }, { passive: true });
+    window.addEventListener("resize", () => {
+      if (toolsMenu.classList.contains("open")) positionToolsMenu();
     });
     document.addEventListener("click", () => toolsMenu.classList.remove("open"));
+
+    document.getElementById("toast-close").addEventListener("click", () => {
+      document.getElementById("mobile-toast").classList.remove("show");
+      if (toastTimer) clearTimeout(toastTimer);
+    });
 
     // UI Controls
     document.getElementById("btn-prev").onclick = () => playNext(-1);
@@ -1218,10 +1380,9 @@
         document.getElementById("search-input").value = "";
         document.getElementById("search-clear").classList.remove("visible");
         buildPhasePills();
-        renderPlaylist(true);
-      } else {
-        scrollActiveIntoView();
+        renderPlaylist(false);
       }
+      scrollPlaylistContainerToActive(true);
     };
     document.getElementById("btn-reload-json").onclick = () => fetchPlaylistJson(false);
 
